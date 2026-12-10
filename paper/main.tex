@@ -1,0 +1,92 @@
+﻿\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[OT1]{fontenc}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\graphicspath{{figures/}}
+\makeatletter
+\newcommand{\tableinput}[1]{\@@input #1 }
+\makeatother
+\title{Support-Set Selection of Foundation Models and Pseudo-Labeling for Few-Shot Medical Image Classification}
+\input{team}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+When only a few medical images per class are annotated, both the choice of feature extractor and the decision to trust pseudo-labels affect generalization. We build a single agent that cross-fits frozen-feature classifiers on the labeled support, selects a prediction head, and decides whether to refit it with one or two rounds of consistent pseudo-labels. The tool library combines a general DINOv2 encoder with Phikon-v2 for histology or DinoBloom-S for blood cells. With native 128-pixel MedMNIST images and ten matched support draws, the agent achieves 93.56, 94.44, and 94.39\% balanced accuracy on PathMNIST and 91.25, 95.08, and 96.73\% on BloodMNIST at 5, 10, and 20 shots. All six means exceed the corresponding published SPARSE ensemble numbers. Training protocols differ in pretraining, unlabeled data, and validation access. Controlled results show that retaining native image detail and using a specialist encoder account for most of the improvement. The value of adaptive pseudo-labeling varies with the dataset and label budget.
+\end{abstract}
+
+\section{Introduction}
+Medical classification systems often need to adapt with only tens of annotated examples. A small support set must provide evidence both for learning class boundaries and for deciding which model to trust. These decisions are especially difficult when acquisition and preparation vary across sources. Enlarging a low-resolution thumbnail cannot recover fine structure that was discarded during dataset preparation. A general visual encoder may also transfer less effectively to tissue or cell morphology than a model pretrained on the corresponding modality.
+
+Our initial study compared classification heads on frozen DINOv2 features from 28-pixel MedMNIST images. Support-derived routing improved the blood-cell task relative to uniform fusion, while the colorectal tissue task favored uniform fusion. At 20 shots the initial agent reached 76.53\% balanced accuracy on PathMNIST and 81.88\% on BloodMNIST. A matched BloodMNIST resolution check moved the latter score to 89.74\% with native 64-pixel images and the same frozen weights. This suggested that better image evidence and representations could close more of the gap to recent few-shot systems than increasing the complexity of the classifier gate.
+
+We therefore study an agent that chooses among a general encoder, a modality specialist, their joint representation, and their score ensemble. It also tests whether nominally unlabeled training images improve held-out support predictions. The gold support defines its observations, a fixed library of supervised and semi-supervised classifiers defines its actions, and an audit log stores the selected head, action, and training indices. The system retains a supervised route for episodes in which pseudo-label updates fail the support check.
+
+The experimental design examines three questions. First, how much do frozen domain-specific features improve performance under a fixed head family? Second, can support-only observations distinguish when pseudo-labeling helps? Third, how does the same system respond to additional native image detail? We evaluate both tasks at three support budgets on the complete official test sets. We include seven pipeline configurations, eight classical heads using the same backbone pair, and results from a published semi-supervised medical classifier as an external reference.
+
+\section{Related Work}
+\paragraph{Medical few-shot evaluation.} MedMNIST standardizes classification across modalities and train, validation, and test partitions \cite{medmnist}. Its 2D datasets are available at multiple native resolutions, allowing resolution to be controlled without changing class definitions or support indices. MedFMC emphasizes clinically motivated splits and foundation-model adaptation under label scarcity \cite{medfmc}. SPARSE uses class-conditioned translation and a confidence ensemble to exploit unlabeled training data on 11 MedMNIST tasks \cite{sparse}. Its 128-pixel results at 5, 10, and 20 labels per class provide an external reference for our two tasks.
+
+\paragraph{Frozen representations and small heads.} DINOv2 learns transferable visual features with self-supervision \cite{dinov2}. DinoBloom adapts DINOv2 for blood and bone marrow cell imagery. Its authors hold the Acevedo collection used by BloodMNIST out of the reported pretraining procedure \cite{dinobloom}. Phikon-v2 was pretrained on large public histopathology collections using DINOv2 \cite{phikon}. We use the published checkpoint and disclose its source. Good frozen features can make lightweight adaptation competitive \cite{tian}. Prototypical Networks, Matching Networks, and SimpleShot motivate distance, attention, and normalized centroid comparisons \cite{proto,matching,simpleshot}.
+
+\paragraph{Pseudo-labels and reliability.} FixMatch uses confidence and augmentation consistency to select labels for unlabeled images \cite{fixmatch}. FlexMatch adapts its threshold to differences in class learning progress \cite{flexmatch}. SPARSE uses generative augmentation alongside pseudo-labels \cite{sparse}. We keep the feature extractor fixed, compare agreement filters under common support subsets, and use held-out support performance to decide whether to include pseudo-labels. This design isolates the consequences of an adaptation decision from changes to backbone weights.
+
+\section{Method}
+\subsection{Problem and agent state}
+An episode provides gold support $S=\{(x_i,y_i)\}_{i=1}^{CK}$ with $C$ known classes and $K$ annotations per class. The unlabeled pool $U$ consists exclusively of images in the official training partition outside the current support. The agent commits a pair $(h,a)$, where $h$ is a prediction head and $a$ is a pseudo-label rule and round count, or the supervised choice. During fitting, the agent observes gold labels only inside $S$. Test images are classified independently after the route is committed. Figure~\ref{fig:agent} summarizes the information available during selection and final scoring.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{sota-method.pdf}
+\caption{The agent scores adaptation actions using held-out support examples, refits on the full support and any accepted training-pool pseudo-labels, then predicts the official test images.}
+\label{fig:agent}
+\end{figure}
+
+\subsection{Frozen feature tools}
+We use DINOv2 ViT-S/14 for both tasks. The domain-specific tool is Phikon-v2 ViT-L/16 for PathMNIST and DinoBloom-S ViT-S/14 for BloodMNIST. Each native RGB image is bicubically resampled to $224\times224$, normalized by ImageNet channel statistics, and encoded in its original orientation and after a $180^\circ$ rotation. For each encoder and view, let $c$, $m$ and $s$ denote the final class token, spatial mean of the patch tokens and spatial standard deviation of the patch tokens. We construct
+\begin{equation}
+ z=\operatorname{norm}\bigl([\operatorname{norm}(c),\,0.60\operatorname{norm}(m),\,0.25\operatorname{norm}(s)]\bigr),
+\end{equation}
+where $\operatorname{norm}$ is row-wise $L_2$ normalization. The joint representation is the normalized concatenation of the two encoder vectors. A multinomial logistic probe with $C_{\mathrm{reg}}=30$ fits each of the general, specialist, and joint representations. Both orientations of each sample receive the same target and weight. Prediction head $h$ can be one of these three probes or their uniform probability ensemble. The image-level probability of an individual probe is the mean of the two orientation posteriors. Each posterior is computed with a fixed softmax temperature of $0.7$.
+
+\subsection{Consistency and pseudo-label proposals}
+Each unlabeled image has six distributions produced by three probes and two orientations. Its tentative label $\hat y(u)$ is the argmax of the mean of all six and its confidence $p(u)$ is the maximal mean probability. The strict rule accepts an image when $p(u)\geq 0.64$ and both orientations of the general and specialist probes agree with $\hat y(u)$. The relaxed rule requires at least three of those four votes, including both specialist votes. The fixed-threshold baseline selects $p(u)\geq 0.78$ and ranks confidence without a voting requirement. Both thresholds are fixed across datasets and shots.
+
+For each class, the agent selects at most $12K'$ candidates by confidence, where $K'$ is the smallest gold class count in the current fitting partition. Let $g_c$ be the gold count and $m_c$ the chosen pseudo-label count for class $c$. The pseudo-label at confidence $p$ receives weight
+\begin{equation}
+ w(u)=0.55p(u)\min\bigl(1,5g_{\hat y(u)}/\max(1,m_{\hat y(u)})\bigr).
+\end{equation}
+Gold examples receive weight one. This caps the contribution of an abundant pseudo-class while keeping low-confidence examples lighter. After one round the three probes are refit on gold and selected pseudo-labels. A second round regenerates the pseudo-label set using the updated probes. Both rounds draw only from $U$ and preserve the original gold labels.
+
+\subsection{Selection using held-out support}
+The agent splits the support into three stratified folds. For each holdout it trains on the other two folds and obtains predictions from the four supervised heads. It also computes holdout predictions for one and two rounds of both agreement rules. The entire episode's gold support is excluded from $U$ even during fold evaluation, so the held-out gold samples are unavailable to the pseudo-labeling stage. The agent chooses the supervised head with the highest pooled holdout accuracy, with ties ordered as specialist, joint, uniform, and general. Because each support class has exactly $K$ observations, pooled holdout accuracy equals balanced accuracy on the support.
+
+Keeping the chosen head, the agent ranks the four pseudo-label actions and the supervised option by held-out accuracy and uses negative log likelihood to break action ties. It requires at least one additional correct held-out prediction before choosing a pseudo-label action. Otherwise it refits the supervised head. The audit stores head scores, action scores, support and pseudo-label indices, class counts, and the selected route. These records allow reconstruction from the frozen embeddings. The action menu, tie order, and fallback rule are shared across the two tasks.
+
+\section{Experiments}
+\subsection{Datasets and label budgets}
+PathMNIST contains nine tissue categories, with 89,996 training, 10,004 validation, and 7,180 test images. Its official test comes from the separate CRC-VAL collection. BloodMNIST contains eight blood cell categories, with 11,959 training, 1,712 validation, and 3,421 test images. We sample class-balanced supports with NumPy seeds 0--9. For each seed, 5- and 10-shot supports are prefixes of the 20-shot draw within each class. PathMNIST uses 45, 90, and 180 gold images, while BloodMNIST uses 40, 80, and 160. Every comparator in a condition uses the same support draw. The official validation sets are unused by our pipeline.
+
+For BloodMNIST, the unlabeled pool is the full remaining official training set. The PathMNIST cache contains the union of all support draws and 4,096 additional images sampled from the remaining training images with a fixed seed. The union contains 1,785 examples. Excluding the current support leaves 5,836, 5,791, or 5,701 unlabeled candidates, depending on $K$. The procedure exposes labels only for the current support. The primary results use official native 128-pixel archives. PathMNIST's 28- and 64-pixel archives and BloodMNIST's 64-pixel archive support a controlled resolution analysis with the same checkpoints, support indices, image orientation, encoder size, and action menu.
+
+\subsection{Comparators, metrics and compute}
+The four supervised probes and ensembles measure the effects of representation and fusion. A fixed confidence threshold and one strict agreement round serve as semi-supervised controls. The classical comparison uses the same backbones and support draws with eight heads: cosine prototype, SimpleShot, 5-nearest neighbors, cosine-attention matching, linear ridge, RBF kernel ridge, a logistic probe, and a support-tuned RBF SVM. The classical heads average orientations in feature space, construct shared centered normalized features, and apply their decision rules to that representation. The matching and prototype rows adapt decision rules with frozen features. The SVM searches regularization and kernel bandwidth inside the support folds.
+
+Balanced accuracy is the unweighted mean of class recalls. We also compute ordinary accuracy, macro-F1, and one-vs-rest macro-AUROC. All aggregate scores average ten support draws, and standard deviations are sample estimates. For the agent versus each of the specialist, uniform, and fixed-threshold controls, a paired bootstrap with 10,000 resamples gives percentile 95\% intervals. The resampling unit is a support draw. The intervals describe variation over support choices conditional on a fixed set of test examples. The official archives and model weights are verified by checksum. Models are evaluated on an RTX 5060 using ONNX Runtime DirectML. We verify the Phikon mixed-precision feature conversion against an independent NumPy computation. Frozen features are cached once and used for CPU classifier fitting.
+
+\input{findings}
+
+\section{Conclusion}
+An agent can adapt to a new medical image support set by choosing among frozen foundation features and deciding when to introduce pseudo-labels. On the official native 128-pixel partitions, its means exceed the published SPARSE references in all six dataset-by-budget conditions. Specialist representations and additional image detail explain most of the measured improvement. The limited gains from action selection motivate evaluating adaptive decisions against a strong specialist, an unconditional ensemble, and a fixed pseudo-label rule in the same study.
+
+\section*{Group Contributions}
+\ContributionStatement
+
+\clearpage
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references}
+\end{document}

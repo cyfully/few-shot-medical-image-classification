@@ -1,0 +1,121 @@
+run,dataset,native_size,shots,method,balanced_accuracy,sample_sd
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,Prototype,88.8397616258139,2.1482332689062607
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,SimpleShot,89.06918820735274,2.4959701591562267
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,5-NN,87.13674200282588,2.189769493118263
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,Matching head,89.41496559918278,1.8046823668107024
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,Linear ridge,92.2955815005571,1.6626819254123841
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,Kernel ridge,91.31652528633609,1.986860067691413
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,Logistic probe,91.1691175546399,1.9183334921101312
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,5,RBF SVM (CV),90.90650861002908,2.315195924765431
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,Prototype,92.20136294197769,0.9466916440033707
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,SimpleShot,92.62223194009073,0.8840716646569912
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,5-NN,92.24486378287698,0.6889674658880175
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,Matching head,93.5123522299092,0.5629313695577779
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,Linear ridge,95.90927822847195,0.4841220283962974
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,Kernel ridge,95.51681822938926,0.5362326408587665
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,Logistic probe,95.09447113167013,0.7255759496652852
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,10,RBF SVM (CV),95.27393721220324,0.6612324577399344
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,Prototype,93.23847788351648,0.925766845764112
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,SimpleShot,93.61562831879357,1.0497041814572134
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,5-NN,94.53235941455827,0.5246643785380365
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,Matching head,95.00405209547617,0.5068029542308172
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,Linear ridge,97.32729779580868,0.3742137079951077
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,Kernel ridge,96.9538379615687,0.3662527292031688
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,Logistic probe,96.69990856769759,0.40152779704694563
+bloodmnist_128p_224i_-1pool_classical,bloodmnist,128,20,RBF SVM (CV),96.90374556681239,0.4631057184113473
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,Prototype,88.1422623114961,2.1195888650805785
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,SimpleShot,88.49282866326193,2.4377961589830446
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,5-NN,86.39937710346835,2.291876268383981
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,Matching head,88.74465931587409,1.9519776366359778
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,Linear ridge,91.77028400375616,1.9151754517778445
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,Kernel ridge,90.79328610497666,2.0027060774030376
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,Logistic probe,90.6205780005324,2.0006707778909876
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,5,RBF SVM (CV),90.44108268135993,2.278794371269527
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,Prototype,91.7912571031424,1.0048127127280984
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,SimpleShot,92.23141781575404,1.0222998334782076
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,5-NN,91.81241369025476,0.7615189506620185
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,Matching head,93.20357073564912,0.5520745840273643
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,Linear ridge,95.53767381175598,0.43265326778610813
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,Kernel ridge,95.09632807572599,0.3812751733690507
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,Logistic probe,94.71049623674898,0.6084497590005655
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,10,RBF SVM (CV),94.9302014080949,0.6572503697412692
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,Prototype,92.86451292337381,0.9599774063152294
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,SimpleShot,93.15417108961742,1.0429737340322582
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,5-NN,94.16462186474254,0.5159025123249296
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,Matching head,94.49911924617814,0.39270607624012116
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,Linear ridge,97.0373639630454,0.44393302801779533
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,Kernel ridge,96.70112628846562,0.41274983618963673
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,Logistic probe,96.49144641827463,0.4649453140821275
+bloodmnist_64p_224i_-1pool_classical,bloodmnist,64,20,RBF SVM (CV),96.72264070108935,0.35675063540612817
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,Prototype,92.69076119857931,1.5738073266009587
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,SimpleShot,92.80945934334314,1.873559219935762
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,5-NN,91.18220893851363,2.1385763893481435
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,Matching head,92.25326225117303,2.0637386530829795
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,Linear ridge,93.48405242716034,1.2446168669705855
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,Kernel ridge,93.22836337220939,1.5572391369753817
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,Logistic probe,93.23735047168017,1.4200185045462705
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,5,RBF SVM (CV),92.63495738582898,1.8814012894326955
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,Prototype,94.27079049881372,0.8153333468569789
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,SimpleShot,94.49713444602357,0.9123657238076478
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,5-NN,93.69778136837725,0.8249116451832014
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,Matching head,94.03026741775813,0.8207821296260476
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,Linear ridge,94.93895146751602,0.5595915820578747
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,Kernel ridge,94.89125605253348,0.6257001309915384
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,Logistic probe,94.78322355133045,0.6730012887385638
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,10,RBF SVM (CV),94.66434491633636,0.6385339297367564
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,Prototype,94.6380552253546,0.5093796100891022
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,SimpleShot,94.91033456540626,0.44702491900563296
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,5-NN,94.23121979298722,0.5474518164831087
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,Matching head,94.34638419947949,0.4884731157383831
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,Linear ridge,94.99335075578273,0.7438459702091175
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,Kernel ridge,94.91027352768435,0.6148555467172442
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,Logistic probe,94.86463632622149,0.672769493396414
+pathmnist_128p_224i_4096pool_classical,pathmnist,128,20,RBF SVM (CV),95.0053397931127,0.4419671495752687
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,Prototype,82.36517180149453,2.429363375067641
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,SimpleShot,84.4879542472905,2.5606896025297026
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,5-NN,79.4901729793601,2.701975879024195
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,Matching head,80.7021460800964,2.9800763220261004
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,Linear ridge,84.11603110755148,3.052905739085005
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,Kernel ridge,83.45083671244228,2.9143978561941095
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,Logistic probe,84.58555270687232,2.943545525417459
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,5,RBF SVM (CV),84.80142481779859,3.0430460390685368
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,Prototype,84.69575519106907,1.839401696265346
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,SimpleShot,87.2727734023655,1.5297341298225926
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,5-NN,82.29774196226263,2.0402294425171963
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,Matching head,82.85990557914866,2.226842782494263
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,Linear ridge,87.4689652122374,2.243503778700346
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,Kernel ridge,87.20454324082678,2.2594693153520145
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,Logistic probe,87.92653886320079,1.9271956390815475
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,10,RBF SVM (CV),88.73110749122684,1.5126797407152914
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,Prototype,85.91370360049244,1.831635781646277
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,SimpleShot,88.21322365540404,1.3717155867731574
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,5-NN,84.5906793988691,2.2989249615270966
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,Matching head,84.16520625029071,2.084278238799279
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,Linear ridge,89.3014389988222,2.2034851856792814
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,Kernel ridge,89.36717516135164,1.845829907711383
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,Logistic probe,89.41106011611532,1.6586457572317361
+pathmnist_28p_224i_4096pool_classical,pathmnist,28,20,RBF SVM (CV),90.0226938423747,1.3115090502771454
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,Prototype,90.41262016728092,1.953123136035687
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,SimpleShot,91.17304636382191,2.006609681332408
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,5-NN,88.43631802328954,2.2910170697950614
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,Matching head,89.11058380563374,2.3893800695051266
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,Linear ridge,91.3166387551953,1.5170102646325725
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,Kernel ridge,91.203476954331,1.8377504281813188
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,Logistic probe,91.27570426234111,1.7979308025760192
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,5,RBF SVM (CV),90.98228549199715,2.133429943967594
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,Prototype,92.24940508419847,0.8340354918125508
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,SimpleShot,93.2667201756351,0.7197093725604752
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,5-NN,90.97478181814058,1.2152655418825418
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,Matching head,91.02303485454635,1.2927438887461444
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,Linear ridge,93.26129330388869,0.675825161779362
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,Kernel ridge,93.23983331458456,0.7247088021765626
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,Logistic probe,93.38541356019104,0.6996039058018032
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,10,RBF SVM (CV),93.32669024541224,0.6142568494357168
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,Prototype,92.59775307945029,0.5959464801414749
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,SimpleShot,93.45611220326626,0.4721178226598332
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,5-NN,92.19860768128387,0.8306033941875695
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,Matching head,91.91279432083027,0.8292127032635618
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,Linear ridge,93.70068315463335,0.8670098258100817
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,Kernel ridge,93.64513722316171,0.7824167755483119
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,Logistic probe,93.46284933349925,0.6610514762029494
+pathmnist_64p_224i_4096pool_classical,pathmnist,64,20,RBF SVM (CV),93.750802448501,0.54645093115415

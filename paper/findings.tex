@@ -1,0 +1,106 @@
+﻿\subsection{Primary results at native 128 pixels}
+Table~\ref{tab:main} and Fig.~\ref{fig:scores} summarize balanced accuracy. The 20-shot agent reaches 94.39\% on PathMNIST and 96.73\% on BloodMNIST. The corresponding ordinary accuracies are 96.33\% and 96.52\%. At 5 shots, where the agent receives 45 or 40 labels in total, its balanced accuracies are 93.56\% and 91.25\%. Increasing the support from 5 to 20 shots reduces the sample standard deviation from 1.26 to 0.72 percentage points on PathMNIST and from 1.68 to 0.67 on BloodMNIST.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{PathMNIST} & \multicolumn{3}{c}{BloodMNIST} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & 5-shot & 10-shot & 20-shot & 5-shot & 10-shot & 20-shot \\
+\midrule
+\tableinput{sota-main-rows.tex}
+\bottomrule
+\end{tabular}
+\caption{Native 128-pixel balanced accuracy (\%). Local results are mean $\pm$ sample SD over ten matched support draws. The final row contains the external SPARSE ensemble reference \cite{sparse}.}
+\label{tab:main}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.83\textwidth]{sota-performance.pdf}
+\caption{Balanced accuracy at three label budgets. Error bars show one sample SD. SPARSE points are the reported reference values from a separate training protocol.}
+\label{fig:scores}
+\end{figure*}
+
+For all six conditions, the agent's balanced accuracy exceeds the respective published SPARSE ensemble number. At 20 shots the descriptive margins are 3.49 and 2.83 percentage points on PathMNIST and BloodMNIST. Table~\ref{tab:secondary} shows ordinary accuracy, macro-F1 and macro-AUROC. PathMNIST's ordinary accuracy remains around two points above its balanced accuracy at higher budgets. This motivates equally weighting the recall of background, debris, and tissue classes when evaluating across the imbalanced test distribution. The 10- and 20-shot PathMNIST balanced accuracies are close, and the higher budget reduces the across-draw spread without increasing the mean.
+
+\begin{table}[t]
+\centering
+\small
+\resizebox{\linewidth}{!}{\begin{tabular}{lrrrrr}
+\toprule
+Dataset & $K$ & Acc. & F1 & AUC & $\Delta$ ref. \\
+\midrule
+\tableinput{sota-secondary-rows.tex}
+\bottomrule
+\end{tabular}}
+\caption{Agent ordinary accuracy, macro-F1 and macro-AUROC (\%). The last column gives the difference between agent balanced accuracy and the external reported figure, in percentage points.}
+\label{tab:secondary}
+\end{table}
+
+\subsection{What drives the improvement}
+In the controlled linear probe comparison, changing from general DINOv2 features to the specialist features raises balanced accuracy at 5 shots by 13.72 points on PathMNIST and 16.74 on BloodMNIST. At 20 shots the corresponding differences are 8.53 and 8.33 points. These are comparisons of identical support draws and a common logistic head family. Since Phikon-v2 also has greater model capacity than DINOv2-S, its change bundles both corpus and capacity. DinoBloom-S and the general DINOv2 model have the same architecture size, offering a more tightly controlled comparison of pretraining sources.
+
+The eight classification heads in Table~\ref{tab:classical} show that several strong learners benefit from the frozen backbone pair. Support-tuned RBF SVM reaches 95.01\% on 20-shot PathMNIST, and linear ridge reaches 97.33\% on 20-shot BloodMNIST. Both exceed the agent in those conditions. These results place the agent within a strong group of classifiers. They also support attributing most of the gain to the representation and input detail.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{3}{c}{PathMNIST} & \multicolumn{3}{c}{BloodMNIST} \\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Method & 5-shot & 10-shot & 20-shot & 5-shot & 10-shot & 20-shot \\
+\midrule
+\tableinput{sota-classical-rows.tex}
+\bottomrule
+\end{tabular}
+\caption{Eight established decision heads with the same frozen backbone pair at native 128 pixels. Metrics are balanced accuracy (\%, mean $\pm$ SD). The heads build a common centered and normalized feature representation from orientation-averaged tokens.}
+\label{tab:classical}
+\end{table*}
+
+\subsection{Adaptive pseudo-labeling and resolution}
+Table~\ref{tab:pair} reports paired contrasts. On 5-shot PathMNIST, the agent improves over the specialist probe by 0.63 points and over uniform supervised fusion by 0.80 points. Its result is essentially tied with fixed-threshold pseudo-labeling. The fixed-threshold control is ahead by 0.35 points on 20-shot PathMNIST. On 10- and 20-shot BloodMNIST, the agent improves over the fixed-threshold control by 0.43 and 0.24 points. Across the six conditions the agent keeps the supervised route in 6--10 of 10 draws. This makes the action trace informative even where the mean improvement is small: it identifies when adding pseudo-labels failed to improve the held-out support. At native 128 pixels, the fixed confidence rule and the one-round strict agreement control produce the same rounded means. The results provide limited evidence for a separate gain from that single agreement rule.
+
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lrcccr}
+\toprule
+Dataset & $K$ & Agent $-$ specialist & Agent $-$ uniform & Agent $-$ fixed threshold & Supervised \\
+\midrule
+\tableinput{sota-pair-rows.tex}
+\bottomrule
+\end{tabular}
+\caption{Paired balanced-accuracy differences in percentage points, with 95\% bootstrap intervals from the ten matched support draws. The last column counts how often the agent retains the supervised route.}
+\label{tab:pair}
+\end{table*}
+
+Figure~\ref{fig:resolution} compares native resolutions under fixed feature and adaptation settings. At 20 shots, PathMNIST gains 4.05 points from 28 to 64 pixels and a further 1.33 points from 64 to 128 pixels. Across all budgets the 64-to-128 gains on PathMNIST are 1.33--2.33 points, with all three paired intervals favoring the higher resolution. BloodMNIST gains 0.15--0.47 points over the same step and has its largest gain at 10 shots. This is consistent with the stronger hematology representation preserving most of its useful performance at 64 pixels on this dataset. The resolution comparison uses native files and holds the encoder input dimensions fixed.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.81\textwidth]{sota-resolution.pdf}
+\caption{Agent balanced accuracy as native image detail increases. All points use the same model input size, encoder weights, support indices and action space.}
+\label{fig:resolution}
+\end{figure*}
+
+\subsection{Remaining errors and resource cost}
+The 20-shot class confusion counts in Fig.~\ref{fig:confusions} reveal important differences between aggregate and per-class performance. In PathMNIST, smooth muscle is the lowest-recall category at 77.23\%; the model assigns 22.77\% of smooth-muscle examples to cancer-associated stroma across support draws. Both classes contain elongated structures in tissue patches, but these predictions do not establish which structures the encoders used. In BloodMNIST, immature granulocytes have the lowest recall (90.52\%) and are confused most often with monocytes (4.02\%). Such remaining gaps can be obscured by near-saturated one-vs-rest AUROC.
+
+Embedding computation is done once for each dataset and resolution. At 128 pixels, the PathMNIST pass covers 5,881 train images and 7,180 test images, with two orientations per image. DINOv2 takes about 106 seconds and Phikon-v2 about 218 seconds in the measured GPU runs. The BloodMNIST passes cover 11,959 train and 3,421 test images. DINOv2 takes about 110 seconds and DinoBloom-S about 136 seconds. These end-to-end extraction times include local reading and cache preparation routines and depend on the provider, native file size, and batch size. Head fitting and pseudo-label generation reuse those embeddings.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{sota-confusion.pdf}
+\caption{Agent 20-shot confusion matrices at native 128 pixels. Counts from ten support draws are pooled and normalized within each true class. Class IDs follow MedMNIST order.}
+\label{fig:confusions}
+\end{figure*}
+
+\subsection{External comparison and limitations}
+The SPARSE point estimates use the same nominal per-class training label counts and native 128-pixel input images. The published system uses an unlabeled target pool and validation-selected checkpoints. Our evaluation makes headline model and action choices within the gold support and uses external foundation-model pretraining. The PathMNIST unlabeled pool is also smaller. Published results do not provide corresponding predictions for our ten support draws. Consequently the margins over SPARSE are descriptive comparisons across protocols. The paired intervals measure differences only among our controlled runs, and no matched rerun of SPARSE is included.
+
+The two tasks are RGB microscopy datasets with known classes. The evaluation covers a separate test collection for PathMNIST, while the range of acquisition settings and tasks remains limited. The highest accuracy does not determine clinical reliability, and the scores are not calibrated for downstream decision thresholds. We document available checkpoint provenance and cannot exhaustively audit all foundation-model pretraining examples. Finally, the fixed test sets support a reproducible course benchmark, while new sites and modalities would require independent evaluation.
+
