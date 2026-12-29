@@ -1,0 +1,7 @@
+﻿dataset,role,train_id,name,file
+pathmnist,anchor,4223,正常黏膜,results/feature_study/pathmnist_0.png
+pathmnist,generic,50504,脂肪,results/feature_study/pathmnist_1.png
+pathmnist,fused,54890,正常黏膜,results/feature_study/pathmnist_2.png
+bloodmnist,anchor,135,单核细胞,results/feature_study/bloodmnist_0.png
+bloodmnist,generic,5882,中性粒细胞,results/feature_study/bloodmnist_1.png
+bloodmnist,fused,3997,单核细胞,results/feature_study/bloodmnist_2.png

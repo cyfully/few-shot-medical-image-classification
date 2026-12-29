@@ -1,0 +1,6 @@
+﻿method,source,path_5,path_10,path_20,blood_5,blood_10,blood_20
+TripleGAN,https://arxiv.org/pdf/2508.06429#page=14,67.6,79.2,80.1,86.2,89.0,91.7
+SPARSE,https://arxiv.org/pdf/2508.06429#page=14,75.1,83.5,89.4,86.8,89.5,92.5
+SPARSE 集成,https://arxiv.org/pdf/2508.06429#page=14,77.8,87.3,90.9,88.7,90.7,93.9
+本组仅用类别中心,"Local balanced evaluation, no acquisition",93.11889959768284,94.561795424905,95.05787878811483,89.86935570765709,92.0939121696475,93.53657920839294
+本组中心＋近邻,"Local balanced evaluation, no acquisition",95.36166907644045,95.38831842206287,95.29175122356135,97.04531733260811,97.66012511050538,97.98522928389636

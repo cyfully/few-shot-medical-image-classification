@@ -1,0 +1,33 @@
+﻿dataset,policy,seed,start,end,rank,official_train_index,category,image
+bloodmnist,Random,41001,24,40,1,8244,中性粒细胞,presentation/assets/active/r0.png
+bloodmnist,Random,41001,24,40,2,8817,中性粒细胞,presentation/assets/active/r1.png
+bloodmnist,Random,41001,24,40,3,5310,未成熟粒细胞,presentation/assets/active/r2.png
+bloodmnist,Random,41001,24,40,4,9266,中性粒细胞,presentation/assets/active/r3.png
+bloodmnist,Random,41001,24,40,5,3302,未成熟粒细胞,presentation/assets/active/r4.png
+bloodmnist,Random,41001,24,40,6,8703,嗜酸粒细胞,presentation/assets/active/r5.png
+bloodmnist,Random,41001,24,40,7,7667,中性粒细胞,presentation/assets/active/r6.png
+bloodmnist,Random,41001,24,40,8,10008,嗜酸粒细胞,presentation/assets/active/r7.png
+bloodmnist,Random,41001,24,40,9,4538,嗜酸粒细胞,presentation/assets/active/r8.png
+bloodmnist,Random,41001,24,40,10,6506,嗜酸粒细胞,presentation/assets/active/r9.png
+bloodmnist,Random,41001,24,40,11,11855,嗜酸粒细胞,presentation/assets/active/r10.png
+bloodmnist,Random,41001,24,40,12,6931,中性粒细胞,presentation/assets/active/r11.png
+bloodmnist,Random,41001,24,40,13,485,血小板,presentation/assets/active/r12.png
+bloodmnist,Random,41001,24,40,14,5422,单核细胞,presentation/assets/active/r13.png
+bloodmnist,Random,41001,24,40,15,9308,嗜酸粒细胞,presentation/assets/active/r14.png
+bloodmnist,Random,41001,24,40,16,3292,嗜酸粒细胞,presentation/assets/active/r15.png
+bloodmnist,Active agent,41001,24,40,1,2194,单核细胞,presentation/assets/active/a0.png
+bloodmnist,Active agent,41001,24,40,2,3555,幼红细胞,presentation/assets/active/a1.png
+bloodmnist,Active agent,41001,24,40,3,9485,淋巴细胞,presentation/assets/active/a2.png
+bloodmnist,Active agent,41001,24,40,4,6267,嗜碱粒细胞,presentation/assets/active/a3.png
+bloodmnist,Active agent,41001,24,40,5,9888,中性粒细胞,presentation/assets/active/a4.png
+bloodmnist,Active agent,41001,24,40,6,11077,中性粒细胞,presentation/assets/active/a5.png
+bloodmnist,Active agent,41001,24,40,7,5024,淋巴细胞,presentation/assets/active/a6.png
+bloodmnist,Active agent,41001,24,40,8,11084,单核细胞,presentation/assets/active/a7.png
+bloodmnist,Active agent,41001,24,40,9,10789,未成熟粒细胞,presentation/assets/active/a8.png
+bloodmnist,Active agent,41001,24,40,10,221,幼红细胞,presentation/assets/active/a9.png
+bloodmnist,Active agent,41001,24,40,11,10525,单核细胞,presentation/assets/active/a10.png
+bloodmnist,Active agent,41001,24,40,12,9281,嗜碱粒细胞,presentation/assets/active/a11.png
+bloodmnist,Active agent,41001,24,40,13,2707,单核细胞,presentation/assets/active/a12.png
+bloodmnist,Active agent,41001,24,40,14,8091,幼红细胞,presentation/assets/active/a13.png
+bloodmnist,Active agent,41001,24,40,15,3838,淋巴细胞,presentation/assets/active/a14.png
+bloodmnist,Active agent,41001,24,40,16,6624,单核细胞,presentation/assets/active/a15.png

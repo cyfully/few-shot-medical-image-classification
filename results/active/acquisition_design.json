@@ -1,0 +1,55 @@
+{
+  "seeds": [
+    41001,
+    41002,
+    41003,
+    41004,
+    41005,
+    41006,
+    41007,
+    41008,
+    41009,
+    41010,
+    41011,
+    41012,
+    41013,
+    41014,
+    41015,
+    41016,
+    41017,
+    41018,
+    41019,
+    41020
+  ],
+  "rounds": [
+    2,
+    3,
+    5,
+    8,
+    10,
+    15,
+    20
+  ],
+  "report": [
+    5,
+    10,
+    20
+  ],
+  "methods": [
+    "Random",
+    "Margin",
+    "CoreSet",
+    "BADGE",
+    "TypiClust",
+    "Coverage only",
+    "Active agent"
+  ],
+  "classes": {
+    "pathmnist": 9,
+    "bloodmnist": 8
+  },
+  "acquisition_sha256": "a4428fa5ae29e377b8eaae7267ac82e6fffb007145594783139cddbd10f784e4",
+  "primary": "Paired test ACC at total 5C labels, Active agent minus Random. Secondary budgets 10C and 20C.",
+  "secondary": "BA, macro F1, class coverage, versus coverage-only ablation and other selection rules",
+  "protocol": "Common 2C uniform warm start, no class balancing. Previously examined official test images. No labels shown before purchase."
+}

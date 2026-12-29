@@ -1,0 +1,330 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[OT1]{fontenc}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\DeclareMathSizes{10}{10}{7}{7}
+\newcommand{\cellpic}[1]{\includegraphics[width=.155\linewidth]{figures/selection/#1.png}}
+\title{Learning to Select Annotation Strategies Across Medical Imaging Tasks\\with Frozen Specialist Features}
+\author{Pattern Recognition Course Project}
+\begin{document}
+\maketitle
+\begin{abstract}
+We train a small neural agent to choose an acquisition strategy before each batch of medical images is annotated. Each policy uses 200 archived training labels from the other medical task, in addition to the target annotation budget. We fit action values for four acquisition rules and freeze the policy before target selection. Across 80 matched starts, at 45 tissue and 40 blood labels, learned selection improves test accuracy by 0.74 and 2.39 percentage points over random sampling but trails a fixed composite rule by 0.20 and 0.03 points. In an exploratory extension to 160 blood labels it reaches 98.41\%, 0.20 points above the rule. Replaying a fixed sequence of acquisition strategies yields 98.44\%. The evidence supports the value of switching strategies for this setting, while the incremental value of conditioning each switch on the current state remains uncertain. A separate encoder ablation attributes the largest low-budget gains to specialist features.
+\end{abstract}
+
+\section{Introduction}
+Consider a collection of 11,959 training images of blood cells. An annotator can label 40 of them. Random sampling may spend much of the budget on similar cells, while a policy that always selects the most unusual image may concentrate on isolated cases. An alternative is to look for unfamiliar appearances that are common enough to help classify other images. Once some labels are known, the policy can also use class counts and confusion between plausible predictions to prioritize its next batch.
+
+This problem differs from drawing a fixed number of examples per class. In the latter protocol, the sampler knows which images belong to each class before constructing a support set. In a pool of unlabeled images, even the presence of every class in the labeled sample is uncertain. The difference matters for the classifier studied here. It predicts only observed categories, so failing to acquire a class eliminates all correct predictions for that class.
+
+\begin{figure}[t]
+\centering
+\cellpic{r0}\hfill\cellpic{r1}\hfill\cellpic{r2}\hfill\cellpic{r3}\hfill\cellpic{r4}\hfill\cellpic{r5}\\[2pt]
+\cellpic{a0}\hfill\cellpic{a1}\hfill\cellpic{a2}\hfill\cellpic{a3}\hfill\cellpic{a4}\hfill\cellpic{a5}
+\caption{BloodMNIST, seed 41001. The first six requests in the batch that grows the labeled set from 24 to 40. Random sampling (top) selects three neutrophils among the first four images. The fixed rule (bottom) starts with a monocyte and an erythroblast. The full batch is fixed before any of its labels are returned.}
+\label{fig:requests}
+\end{figure}
+
+A poor feature space can undermine both selection and classification. Two images that look alike to a general encoder can differ in cell type. We use a tissue specialist for PathMNIST and a hematology specialist for BloodMNIST. We evaluate the encoders with the labeled set held fixed, then change how labels are acquired while holding the representation and classification procedure fixed. Figure~\ref{fig:requests} illustrates one acquisition trajectory.
+
+Our original fixed rule combines coverage with label feedback. We now ask whether a network can learn when to change the acquisition strategy, and whether the resulting sequence depends on the current sample. We train one network in each direction across tasks. The agent receives aggregate statistics rather than source-specific class names. This makes it possible to deploy a policy across tasks with different numbers of classes. We distinguish the original 20 starts for the fixed-rule study from the 80 new starts used to evaluate transfer.
+
+\section{Related Work}
+\paragraph{Learning a policy.}
+Learning active acquisition algorithms~\cite{learnactive} motivates using task experience to guide later selections. We use the regression approach of fitted Q iteration~\cite{fqi2005} with a small neural network. Our action selects an existing batch strategy, so learning does not require an output unit for every candidate.
+
+\paragraph{Selection under a budget.}
+The core-set approach of Sener and Savarese~\cite{core} motivates greedy coverage of a representation space. BADGE~\cite{badge} represents a candidate by a hypothetical gradient and samples diverse gradients. TypiClust~\cite{typi} emphasizes typical members of underrepresented clusters at small budgets. Our policy combines distance to acquired examples with a continuous measure of local density. It also adjusts the influence of uncertainty according to whether all classes have been acquired. These are design choices built on established ideas. We compare their combination with adaptations of the three selection rules in a common representation.
+
+\paragraph{Classification with pretrained features.}
+DINOv2~\cite{dinov2}, Phikon-v2~\cite{phikon} and DinoBloom~\cite{dinobloom} provide feature extractors with different training domains. We use one general and one domain-specific encoder per task. Class prototypes~\cite{proto} and graph propagation~\cite{lp,sgc} offer complementary ways to use these features. We keep the prediction procedure fixed across acquisition methods to measure how the labeled set affects the resulting predictions.
+
+\paragraph{Published classification systems.}
+MedMamba~\cite{medmamba}, MedViTV2~\cite{medvitv2}, MedLiT~\cite{mlseed}, MO-MAE~\cite{momae} and HamCls~\cite{hamcls} report classification results on both datasets. They provide context for absolute accuracy. Their published settings vary in training resources, representation learning and image resolution. We use a separate table for these comparisons. We also compare with the fixed per-class protocol reported for SPARSE~\cite{sparse}. TripleGAN~\cite{triplegan} couples a classifier, generator and discriminator. SPARSE uses class-conditioned image translation. Our classifier exploits the neighborhoods of real images in a frozen feature space and requires no image generator.
+
+\section{Method}
+\subsection{State, actions and feedback}
+Let $U$ be a pool of training images and $C$ the known number of categories. At step $j$, the state contains a fixed representation of every pool image, the labeled set $L_j$ and the labels revealed so far. The action is an ordered list $Q_j$ of previously unqueried indices. Its length is the difference between successive cumulative budgets. The annotation simulator receives the entire list and returns one ground-truth label for each index. We set $L_{j+1}=L_j\cup Q_j$ and refit a temporary classifier. We charge all returned labels, including the initial random sample and any examples that have little value for classification.
+
+A fixed-rule baseline always applies the same analytic score. The learned agent chooses among four batch selectors. At the beginning of each trajectory all policies receive the same uniform sample of $2C$ images without replacement. The cumulative schedule is
+\[
+(2,3,5,8,10,15,20)\times C.
+\]
+The multiplier describes total annotation capacity. No class quota is imposed. A budget of $5C$ therefore allows a class count anywhere between zero and $5C$.
+
+\subsection{Image representations}
+We resize each $128\times128$ image to $224\times224$. We average the features of the original and the $180^\circ$ rotated image for each of three blocks per encoder, comprising the class token, patch-token mean and patch-token standard deviation. We normalize each block, subtract its training-pool mean and normalize again. We concatenate the blocks using the square roots of weights $(0.45,0.35,0.20)$. DINOv2-S contributes a weight of 0.25 to the combined inner product. Phikon-v2 on tissue or DinoBloom-S on blood contributes 0.75. Denote the resulting representation by $x_i$.
+
+Selection also uses the domain encoder's centered class token. We smooth this vector twice on its symmetrized 24-neighbor training graph, normalizing the output at each step. Let $h_i$ denote the result. We project the concatenation of $\sqrt{0.4}\,x_i$ and $\sqrt{0.6}\,h_i$ onto 128 principal components fitted only on the training pool. The normalized projection $z_i$ is shared by all selectors. We precompute a typicality score $t_i$ as the percentile rank of the mean cosine similarity to the 20 nearest other training points in this space.
+
+\subsection{Fixed composite rule}
+Let $S$ contain the paid set and all indices already proposed in the current batch. The distance to the most similar member of $S$ is
+\begin{equation}
+ d_i=1-\max_{k\in S} z_i^\top z_k.
+\end{equation}
+The geometric term $g_i=d_i(0.22+0.78t_i)$ rewards novel appearances in populated regions. The positive floor retains some weight for isolated images. We update $d_i$ after each proposal to discourage near duplicates within a batch.
+
+For label feedback we fit ridge regression to the paid embeddings $Z_L$ and their one-hot labels $Y_L$. Let $a_i$ denote its output vector,
+\begin{equation}
+ a_i=z_i^\top Z_L^\top (Z_L Z_L^\top+0.5 I)^{-1}Y_L.
+\end{equation}
+We apply softmax to $12a_i$ over observed classes and set all remaining probabilities to zero. Write $p_{ic}$ for the resulting probabilities and $m_i$ for the difference between their two largest values. Small $m_i$ indicates uncertainty. Given counts $n_c$ and their mean $\bar n$, define
+\begin{equation}
+ b_i=\operatorname{clip}_{[0.5,2]}\left(
+ \sum_c p_{ic}\sqrt{\frac{\bar n+1}{n_c+1}}\right).
+\end{equation}
+A candidate is prioritized when it plausibly belongs to a sparsely labeled observed class. If a class is absent, the probability term cannot target it directly. Geometric coverage is then particularly important.
+
+The fixed rule selects the unqueried index maximizing
+\begin{equation}
+ s_i=g_i\, b_i [1+\beta(1-m_i)].
+\end{equation}
+We use $\beta=0.5$ while any class is absent and $1.6$ otherwise. The probabilities, counts and $\beta$ remain fixed inside each proposed batch. Replacing $s_i$ with $g_i$ gives the coverage-only ablation. It removes both label-dependent factors together.
+
+\subsection{Learning a policy from another task}
+\paragraph{Source labels and simulation.}
+For deployment on PathMNIST we train exclusively on BloodMNIST training examples. For BloodMNIST we train a distinct policy on PathMNIST. In each direction, the first 200 unique images from the source task's archived random acquisition records provide labels. The source training pool provides additional unlabeled embeddings. We randomly partition the 200 examples into five folds. Each of 300 simulated episodes reserves one rotating fold of 40 images for reward calculation. The other 160 form the candidate pool. A reward image cannot be selected in that episode. The folds rotate across episodes, so they are part of training. Neither official validation nor test labels enter the reward.
+
+Let $C_s$ denote the source class count. The simulated cumulative budgets are $(2,3,5,7,9,11,13)C_s$. They fit the small source pool. Deployment follows the larger schedule described above. We train one six-decision policy per direction and evaluate prefixes of that policy at earlier stopping points. The policy is not separately optimized for each stopping budget.
+
+\paragraph{State and actions.}
+The nine inputs are the remaining fraction of the six decisions, fraction of classes seen, coefficient of variation of class counts, fraction of classes with at most one label, minimum count divided by mean count, mean and 15th percentile of probability margins, and mean and 85th percentile of distances to the labeled set. All inputs use training features and previously acquired labels. We standardize them with source means and standard deviations floored at 0.06, then clip to $[-2.5,2.5]$. Actions choose the fixed composite rule, geometric coverage, smallest margin or BADGE. In simulation we evaluate all four proposals from the same state and continue down one uniformly sampled branch. This produces 7,200 transitions per source from 1,800 visited states. At deployment we query only the chosen action.
+
+\paragraph{Reward and training.}
+A ridge classifier fitted on paid source embeddings predicts the reward fold using logits scaled by 12, with regularization 0.5. Its score in points is
+\begin{equation}
+ R=100\left(0.7\,\mathrm{ACC}+0.3\,\overline{p_y}\right),
+\end{equation}
+where $\mathrm{ACC}$ is the fraction correct and $\overline{p_y}$ the mean probability of the true class. The immediate reward is the change in this score. We approximate action values with a 9--16--4 network with a tanh hidden layer and 228 learned parameters. In each of six sweeps, the previous network is held fixed to construct targets
+\begin{equation}
+ y=r+0.8(1-\mathrm{done})\max_a Q_{\mathrm{prev}}(s',a).
+\end{equation}
+The bootstrap term is zero in the first sweep. We divide targets by 10 for training and rescale outputs when reporting values. We use Adam with batches of 128 for 40 epochs per sweep, learning rate 0.004 for 28 epochs and 0.001 thereafter. The frozen network chooses the highest-valued action before each target batch. The temporary ridge classifier is refitted on the target labels revealed so far.
+
+\subsection{Common prediction procedure}
+The final classifier has a prototype component and a graph component. For each observed class we average its labeled $x_i$ vectors. We assign training images softly to centers using a softmax over negative squared distances scaled by 10. At labeled positions we substitute the known one-hot labels. One weighted update gives refined centers. The prototype score is negative squared distance to a refined center, up to a query-dependent constant shared by the classes.
+
+For the graph component we link each training point to its 24 closest neighbors in $x$ space with weights $\exp(-3d/d_{24})$, where $d$ is cosine distance. We symmetrize and row-normalize the training graph. We smooth and normalize features at depths $0,1,2,4,8,16$. A new image uses directed edges to training nodes only. At each depth a ridge head with regularization 0.5 fits the labeled rows.
+
+We combine depths using leave-one-out predictions on labeled data. Write $V_{ji}$ for the vector of leave-one-out scores for labeled image $i$ at depth index $j$, and $R_j$ for mean cross-entropy computed from $14V_{ji}$. For $k=|L|/C$ and $u=k/10$, the depth prior is proportional to
+\[
+ (0.7u^2,1.2u,1.5,1.5,1/u,0.5/u^2).
+\]
+For each labeled image the softmax over depth of $\log\pi_j-4R_j+6V_{ji,y_i}$ gives weights that we average within its class. This average uses the actual number of examples acquired for the class. The weighted head scores form the graph prediction.
+
+For an image with feature $x$, the graph reconstruction residual is the log cosine distance to its normalized local average. We subtract the weighted average residual of its training neighbors and compute the resulting percentile $r$ against the same statistic on training nodes. Let $v$ be the coefficient of variation of class masses after soft assignment to the refined centers, including zero mass for absent classes. We blend the two score vectors with prototype weight $\exp(-8v^2)r^2$, after centering and normalizing each vector over observed classes. Only observed classes can win. All policies use this identical procedure, while the fitted parameters depend on the labels acquired.
+
+\section{Experiments}
+\subsection{Protocol}
+We use the official splits of two MedMNIST tasks~\cite{medmnist}. PathMNIST distinguishes nine colorectal tissue categories. Its pool is the random subset of 4,096 training images remaining in our cache after excluding earlier stratified support draws. BloodMNIST distinguishes eight blood cell categories and uses all 11,959 training images. The respective validation sets contain 10,004 and 1,712 images. Test sets contain 7,180 and 3,421 images. The pool can be much larger than the label budget. Our results apply when unlabeled images and external encoders are available.
+
+For the earlier fixed-rule study we recorded the primary comparison as test accuracy at $5C$ labels against random sampling before running the scoring stage. The other two checkpoints are $10C$ and $20C$. Each larger labeled set includes the smaller one in the same trajectory. For each task we use seeds 41001 through 41020. We first generate both acquisition ledgers, then save predictions for all methods and both tasks before evaluating against the held-out labels. Earlier project development had already examined both official evaluation splits. We treat the present analysis as exploratory.
+
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{12pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{PathMNIST}&\multicolumn{3}{c}{BloodMNIST}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Selection rule &45&90&180&40&80&160\\ \midrule
+Random &96.00&96.67&96.71&96.24&97.00&97.64\\
+Margin &96.35&96.53&96.58&96.81&97.99&98.36\\
+CoreSet~\cite{core}&96.57&96.62&\textbf{96.82}&96.91&\textbf{98.04}&98.30\\
+BADGE~\cite{badge}&96.64&96.57&96.63&97.17&97.97&\textbf{98.46}\\
+TypiClust~\cite{typi}&\textbf{96.73}&\textbf{96.68}&96.67&96.61&97.40&97.91\\
+Coverage only &96.61&96.60&96.62&97.26&97.81&97.82\\
+Fixed rule &96.65&96.57&96.63&\textbf{97.63}&97.93&98.25\\
+\bottomrule
+\end{tabular}
+\caption{Mean test accuracy (\%) across 20 paired starts. Headers give total labels, including the initial random batch. Bold indicates the largest mean in each column. All numbers here come from our own runs using a common downstream classifier.}
+\label{tab:methods}
+\end{table*}
+
+\paragraph{Controls.}
+Random selects uniformly without replacement. Margin selects the smallest probability gaps. Our CoreSet adaptation greedily maximizes $d_i$. BADGE uses gradient embeddings $(p_i-e_{\arg\max p_i})\otimes z_i$, starting from the largest norm and sampling subsequent candidates with squared distance to the nearest selected gradient. For TypiClust, mini-batch $k$-means uses the cumulative target as the cluster count. We prefer clusters with the fewest labeled members, breaking ties by larger cluster size, and select the point with the smallest mean distance to up to 20 neighbors within that cluster. We adapt these policies to the shared embeddings and temporary classifier. The coverage-only condition isolates the joint contribution of the two feedback factors.
+
+\paragraph{Uncertainty.}
+For each seed we subtract the control accuracy from the focal method on the same images. We report percentage-point differences and two-sided 95\% Student intervals on paired draws with $n-1$ degrees of freedom for $n=20$ or $80$. This interval captures variation in acquisition under fixed data. The runs share the test images and can overlap in their selected training examples. We make no multiple-testing adjustment for the additional contrasts. We also report balanced accuracy, the average per-class recall, and macro F1.
+
+\subsection{Isolating the contribution of the encoders}
+We reused the exact random support images at all budgets and changed only the representation supplied to the common classification procedure. In each single-encoder control, the remaining blocks are normalized to unit total weight. The graph and prototypes are recomputed on the corresponding features. The specialist is Phikon-v2 for tissue and DinoBloom-S for blood. The feature controls are follow-up analyses on the same images.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrr}
+\toprule
+Task & DINOv2-S & Specialist & Combined\\ \midrule
+Tissue 45 &87.11&95.88&96.00\\
+Tissue 90 &88.93&96.53&96.67\\
+Tissue 180 &89.54&96.66&96.71\\
+Blood 40 &87.28&96.09&96.24\\
+Blood 80 &89.64&96.99&97.00\\
+Blood 160 &91.87&97.62&97.64\\
+\bottomrule
+\end{tabular}
+\caption{Test accuracy (\%) with identical random labels within each row. The last column is the random baseline used in the acquisition experiment.}
+\label{tab:feat}
+\end{table}
+
+At 45 tissue labels the combined features improve accuracy by 8.89 points over the general encoder, with a paired interval of $[8.07,9.70]$. At 40 blood labels the gain is 8.96 points with interval $[8.48,9.45]$. The corresponding gains over the specialist alone are 0.12 and 0.16 points (Table~\ref{tab:feat}). The tissue interval against the specialist includes zero. The data support using a specialist more strongly than any particular fusion weight.
+
+A descriptive check retrieves each training image's nearest other image by cosine similarity. The fraction with the same label rises from 96.07\% to 99.39\% for tissue and from 92.51\% to 98.09\% for blood when switching from general to combined features. These diagnostics use training labels after prediction. They measure neighborhood agreement and do not estimate test accuracy.
+
+\subsection{Fixed-rule benchmark on the original 20 starts}
+Table~\ref{tab:methods} gives all seven rules. At 40 blood labels the fixed rule improves from 96.24\% to 97.63\% over random selection, with 18 wins out of 20. The standard deviation of accuracy falls from 1.31 to 0.26 points. The 0.47 point advantage over BADGE has a paired interval of $[0.14,0.80]$. The fixed rule leads the mean ranking only in this column. At 80 labels CoreSet leads on blood, and at 160 labels BADGE leads. TypiClust has the largest tissue mean at both smaller budgets, while CoreSet has the largest at 180 labels.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+Task &vs.\ random &vs.\ coverage only\\ \midrule
+Tissue 45 & $+0.65\ [-0.56,1.86]$ &$+0.04\ [-0.03,0.11]$\\
+Tissue 90 & $-0.10\ [-0.17,-0.03]$ &$-0.03\ [-0.06,0.00]$\\
+Tissue 180 & $-0.07\ [-0.12,-0.03]$ &$+0.01\ [-0.02,0.05]$\\
+Blood 40 & $+1.39\ [0.78,2.00]$ &$+0.37\ [0.17,0.58]$\\
+Blood 80 & $+0.93\ [0.64,1.21]$ &$+0.12\ [0.03,0.20]$\\
+Blood 160 & $+0.60\ [0.43,0.77]$ &$+0.43\ [0.33,0.53]$\\
+\bottomrule
+\end{tabular}
+\caption{Paired test accuracy gains in percentage points with 95\% intervals. All differences use unrounded values.}
+\label{tab:pair}
+\end{table}
+
+At the smallest tissue budget, the fixed rule improves mean accuracy by 0.65 points over random sampling but wins only ten paired draws. At the two larger budgets it trails random sampling by 0.10 and 0.07 points. The sign of these latter results reverses on the official validation split (Table~\ref{tab:other}). This sensitivity to the evaluation split limits how confidently one can transfer an acquisition rule across collections.
+
+\paragraph{Role of feedback.}
+Table~\ref{tab:pair} compares geometric selection with the full policy. For 40 blood labels, moving from random sampling to geometric selection accounts for 1.02 points. The remaining 0.37 points are associated with adding both scarcity and uncertainty factors. Their combined effect is positive across blood budgets. On tissue all three intervals for this contrast include zero. We cannot identify an individual contribution from either factor in isolation.
+
+\paragraph{Cross-budget comparison.}
+On blood, the mean accuracy of the fixed rule with 40 labels is close to that of random sampling with 160 labels. The paired difference is $-0.01$ points with interval $[-0.22,0.20]$. We did not specify an equivalence margin or measure annotation time. This post hoc comparison motivates studying cost directly in a new evaluation.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+&\multicolumn{2}{c}{Test}&\multicolumn{2}{c}{Validation}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Task & BA & Macro F1 & ACC & Gain\\ \midrule
+Tissue 45 &95.07&94.94&98.32&$+1.68$\\
+Tissue 90 &94.98&94.85&98.37&$+0.25$\\
+Tissue 180 &95.10&94.95&98.49&$+0.29$\\
+Blood 40 &97.88&97.84&97.96&$+1.20$\\
+Blood 80 &98.22&98.12&98.13&$+0.77$\\
+Blood 160 &98.54&98.43&98.37&$+0.49$\\
+\bottomrule
+\end{tabular}
+\caption{Secondary metrics for the fixed rule (\%). The final column is validation accuracy minus random sampling in points.}
+\label{tab:other}
+\end{table}
+
+\subsection{Class coverage and errors}
+\paragraph{Blood.}
+At 40 labels both policies see all eight categories in all 20 draws. The mean of the smallest class count rises from 1.50 to 2.90. The gain therefore goes beyond simply acquiring every class. In the run in Figure~\ref{fig:requests}, the common initial batch has no erythroblasts or monocytes. At 40 labels the random trajectory has one erythroblast and two monocytes, while the fixed rule has six of each.
+
+Across seeds, the mean number of correctly classified monocytes rises from 245.7 to 272.8 out of 284. The recall gain is 9.54 points with an interval of $[3.35,15.74]$. Monocytes misclassified as immature granulocytes fall from 36.85 to 9.65 per run. Overall the fixed rule correctly classifies 47.6 additional images per run on average, of which 27.1 are monocytes. Eosinophils account for another 10.8 images. This decomposition is descriptive. Acquiring a different sample changes the examples available for every class and can move several decision boundaries simultaneously.
+
+\paragraph{Tissue.}
+At 45 labels, random sampling misses normal mucosa in seed 41003. With no examples of this category the classifier misses all 741 corresponding test images. Accuracy is 85.33\% for random and 96.67\% for active selection in that run. This failure is part of the risk of uniform sampling and remains in our primary mean. For the 19 pairs in which both policies see all classes, the mean gain is 0.09 points with interval $[-0.20,0.37]$. Conditioning on this outcome changes the population of draws. It is a sensitivity analysis and cannot estimate the causal effect of class coverage alone.
+
+\paragraph{Coverage safeguard.}
+We followed up on the tissue failure with a separate intervention. We preserve the first 27 requests of each base policy. If any class is still absent, the geometric score $g_i$ selects the final 18 images before their labels are revealed. Otherwise the base policy continues unchanged. The budget stays at 45. Any missing class at the end is flagged and the draw is retained. In seed 41003 this change to random sampling acquired two normal mucosa images, recovering 735 of 741 test examples and raising accuracy to 96.75\%. The original agent already acquired four and classified 736 correctly.
+
+In 1,000 additional starts on the same pool, random sampling missed at least one class 52 times, including 15 omissions of normal mucosa. The safeguard triggered 351 times for random sampling and prevented all observed omissions. The fixed composite rule also had zero omissions. On the first 200 additional starts, specified before the follow-up run, mean test accuracy rose from 96.05\% to 96.47\% for random sampling with the safeguard (paired gain 0.42 points, 95\% interval $[0.12,0.73]$). The fixed rule scored 96.68\% both with and without the safeguard after rounding. We retain the original agent. These are new acquisition draws on the same test images and do not guarantee coverage in other pools.
+
+\subsection{Transfer to the target task}
+Before target acquisition we fixed the policies and the primary contrast, learned minus fixed-rule test accuracy at $5C$ across 80 additional starts (80101--80180). All four methods use the same initial images, label counts, encoders and final classifier. Uniform switching samples one of the same four actions at random each round. This controls for access to the action set. Only the learned model has the extra 200 source labels. The comparison holds target labeling cost constant. It does not equate total supervision.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{lrrrrrrr}
+\toprule
+Task & Random & Fixed rule & Uniform switch & Learned & Gain vs.\ rule & 95\% interval & Schedule\\ \midrule
+Tissue 45 &95.73&96.66&96.65&96.47&$-0.20$&$[-0.337,-0.056]$&96.50\\
+Blood 40 &94.92&97.35&97.18&97.31&$-0.03$&$[-0.149,0.080]$&97.35\\ \midrule
+Tissue 90 &96.67&96.57&96.53&96.55&$-0.03$&$[-0.065,0.010]$&96.57\\
+Tissue 180 &96.71&96.64&96.62&96.61&$-0.03$&$[-0.061,0.002]$&96.61\\
+Blood 80 &97.05&97.96&98.03&97.87&$-0.09$&$[-0.289,0.107]$&98.01\\
+Blood 160 &97.69&98.21&98.31&98.41&$+0.20$&$[0.153,0.251]$&98.44\\
+\bottomrule
+\end{tabular}
+\caption{Mean target test accuracy (\%) on 80 starts. The first two rows contain the prespecified learned versus fixed-rule comparisons. The remaining budgets and the schedule diagnostic are exploratory. Gains are computed before rounding.}
+\label{tab:transfer}
+\end{table*}
+
+\paragraph{Primary findings.}
+At the smallest budgets the learned policy beats random sampling by 0.74 points on tissue and 2.39 on blood. It does not outperform the composite rule on either task (Table~\ref{tab:transfer}). In 80 draws random acquisition misses at least one category eight times on tissue and twelve times on blood. Both the fixed rule and learned policy reduce these counts to zero and one, respectively. On the validation split, differences against the fixed rule are $-0.29$ points on tissue and $+0.01$ on blood.
+
+\paragraph{Follow-up.}
+On the earlier 20 starts the learned policy gained 0.19 points over the rule at 160 blood labels. We then continued all 80 new trajectories to the two larger budgets on each task, retaining all prior choices and frozen weights. At 160 blood labels the learned policy wins 62 draws, ties seven and loses eleven to the fixed rule. It gains 0.10 points over uniform switching. On tissue it trails random sampling by 0.10 points at 180 labels.
+
+\paragraph{Comparison with a fixed switching schedule.}
+On blood, 77 of 80 first decisions use the composite rule. By the last decision, 78 choose the smallest margin. We took the modal learned action at each stage of the earlier 20 trajectories and used this fixed sequence on the 80 new starts. For blood it uses the composite rule twice, geometric coverage once and margin three times. On tissue it uses the composite rule once then margin throughout. At 160 blood labels, learned minus scheduled accuracy is $-0.027$ points with interval $[-0.064,0.011]$. The schedule uses historical target decisions, so it is a diagnostic with a different information cost. The results provide little evidence for an additional benefit of adjusting each switch to the current observations.
+
+\subsection{Few-shot comparison at fixed class counts}
+A separate experiment fixes the class counts to match the sampling convention used by SPARSE. A stratified sampler uses the training annotations to draw 20 images per class without replacement, taking the first 5, 10 or 20. We use seeds 73001 through 73020, disable the acquisition policy, and evaluate on the same official test sets. This design removes the risk of missing a class by construction. Both local methods receive the same support images and combined embeddings.
+
+\begin{table*}[t]
+\centering\small
+\setlength{\tabcolsep}{10pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+&\multicolumn{3}{c}{PathMNIST}&\multicolumn{3}{c}{BloodMNIST}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Labels per class &5&10&20&5&10&20\\ \midrule
+TripleGAN~\cite{triplegan} &67.60&79.20&80.10&86.20&89.00&91.70\\
+SPARSE~\cite{sparse} &75.10&83.50&89.40&86.80&89.50&92.50\\
+SPARSE ensemble &77.80&87.30&90.90&88.70&90.70&93.90\\ \midrule
+Our nearest class center &93.12&94.56&95.06&89.87&92.09&93.54\\
+Our full classifier &95.36&95.39&95.29&97.05&97.66&97.99\\
+\bottomrule
+\end{tabular}
+\caption{Fixed quotas, class-averaged accuracy (\%). The first three rows are from the \href{https://arxiv.org/pdf/2508.06429\#page=14}{SPARSE preprint appendix, p.~14}, including that study's TripleGAN evaluation. Our rows are 20-draw averages. This comparison is distinct from the five independent publications in Table~\ref{tab:literature}.}
+\label{tab:quota}
+\end{table*}
+
+We use balanced accuracy to follow the per-class averaging convention described by SPARSE. At five labels per class, our full classifier exceeds the SPARSE ensemble's reported values by 17.56 points on tissue and 8.35 on blood (Table~\ref{tab:quota}). These differences include upstream pretraining, choice of unlabeled pool, validation access and support draws. Both local methods disable active selection, so this comparison measures no policy gain. To isolate classifier design, our simpler control predicts the nearest unrefined class mean by Euclidean distance in the same embedding. Adding prototype refinement, graph propagation and score fusion increases balanced accuracy by 2.24 and 7.18 points at five labels per class. This comparison measures their joint contribution.
+
+\subsection{External comparison}
+Table~\ref{tab:literature} reports one fixed configuration from each independent publication. We use ordinary test accuracy for both tasks. With 180 target labels on tissue, the learned policy trails the largest listed value by 1.09 points. At 160 target labels on blood it trails by 0.44 points. The comparison includes three preprints and two journal articles. We have not retrained these systems with the same annotation schedule. Their numbers establish a reference for performance on the two benchmarks and do not establish a matched-budget ranking or a state-of-the-art result.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcrr}
+\toprule
+System &Source & Tissue & Blood\\ \midrule
+MedMamba-B~\cite{medmamba} &Tab.\ 6&96.40&98.30\\
+MedViTV2-L~\cite{medvitv2} &Tab.\ 4&\textbf{97.70}&98.70\\
+MedLiT-seed~\cite{mlseed} &Tab.\ 1&95.32&98.60\\
+MO-MAE~\cite{momae} &Tab.\ 3&95.30&98.80\\
+HamCls~\cite{hamcls} &Tab.\ 3&96.65&\textbf{98.85}\\ \midrule
+Learned policy &80 draws&96.61&98.41\\
+\bottomrule
+\end{tabular}
+\caption{Published test ACC (\%) and our largest-budget means. Each published row uses the authors' training protocol.}
+\label{tab:literature}
+\end{table}
+
+\section{Discussion and Limitations}
+Our learned policy uses source rewards from a lightweight classifier and a smaller pool than at deployment. An action that increases these rewards may not improve target accuracy. We reuse the same two trained networks in all draws. Intervals therefore exclude uncertainty in the source sample and network training. The method assumes that neighborhoods in the frozen representation are informative. A rare class may lie in a sparse region and receive a low typicality score. Conversely, two classes may occupy a similar region, giving the surrogate high confidence in an incorrect category. Neither failure is resolved by class weighting when the class has never been seen. A larger annotation budget can also reduce random sampling risk and change which policy works best.
+
+Our annotation simulator uses existing dataset labels and assigns the same cost to each request. Real annotation time may differ by difficulty. We also cannot rule out overlap between upstream pretraining sources and downstream data. Each learned policy uses 200 labeled source examples in addition to the stated target budgets. We report these costs separately from encoder pretraining and earlier development. A prospective study should freeze all choices before accessing a new collection and measure annotation effort in addition to accuracy.
+
+\paragraph{Reproducibility.}
+We store training indices, batch responses, predicted classes and per-seed metrics. We replayed 280 trajectories using only answers to previously committed batches and checked all 1,960 batches against the original training labels. We recomputed three metrics for each of 1,680 evaluations and verified 72 paired intervals. The representation study and prototype control added 960 test evaluations. We verified 2,760 metrics and reproduced all 1,272,120 overlapping predictions from the acquisition experiment. For the two Q networks we reconstructed all 14,400 transitions, repeated training and checked every target batch against the ledger. We recomputed 10,560 metrics for the main and extended policy comparisons. Earlier test access limits interpretation.
+
+\section{Conclusion}
+Using a specialist encoder produced the largest improvement at the smallest budgets. Learned acquisition reduced the risk of missing classes relative to random sampling but did not beat the fixed rule at the primary checkpoints. At 160 blood labels a shift toward uncertain examples was effective. A simple schedule recovered this benefit, leaving open the question of when state-dependent switches are useful.
+
+\clearpage
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references,routing_sources,active_sources,policy_sources}
+\end{document}

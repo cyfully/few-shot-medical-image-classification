@@ -1,0 +1,9 @@
+﻿group,policy,n,missing_any27,missing_mucosa27,trigger,missing_any,missing_mucosa
+original,Random,20,6,3,0,1,1
+original,Random + guard,20,6,3,6,0,0
+original,Active agent,20,0,0,0,0,0
+original,Agent + guard,20,0,0,0,0,0
+additional,Random,1000,351,74,0,52,15
+additional,Random + guard,1000,351,74,351,0,0
+additional,Active agent,1000,10,2,0,0,0
+additional,Agent + guard,1000,10,2,10,0,0

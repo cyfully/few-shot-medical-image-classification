@@ -1,0 +1,13 @@
+﻿dataset,start,end,Active agent,Coverage only,Margin,BADGE
+pathmnist,18,27,57,14,9,0
+pathmnist,27,45,2,0,78,0
+pathmnist,45,72,0,0,80,0
+pathmnist,72,90,0,0,80,0
+pathmnist,90,135,0,0,80,0
+pathmnist,135,180,0,0,80,0
+bloodmnist,16,24,77,0,2,1
+bloodmnist,24,40,53,18,6,3
+bloodmnist,40,64,8,47,24,1
+bloodmnist,64,80,0,23,56,1
+bloodmnist,80,120,0,5,74,1
+bloodmnist,120,160,0,0,78,2
