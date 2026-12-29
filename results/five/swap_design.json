@@ -1,0 +1,5 @@
+{
+ "status": "Exploratory after main evaluation. All 9 alternative weight vectors at the same task and budget are evaluated separately. Their accuracies are averaged. Draws overlap and share the test data. Other-draw labels cost extra. No inference of equivalence.",
+ "main": "b6050c6ef9da645d31bc6fb22e032598a4816d2822c3285394e0a7612ff7b363",
+ "code": "01cb1ebd6b49c41240a7c543ff8e7186c4fac39808683657e2d17e3d31c25693"
+}

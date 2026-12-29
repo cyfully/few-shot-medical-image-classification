@@ -1,0 +1,6 @@
+﻿method,table,path_acc,blood_acc,source,protocol
+MedMamba-B,表 6,96.4,98.3,https://arxiv.org/html/2403.03849v5,"常规训练划分，列出 89,996 / 11,959 张训练图"
+MedViTV2-L,表 4,97.7,98.7,https://arxiv.org/pdf/2502.13693,"常规训练划分，列出 89,996 / 11,959 张训练图"
+MedLiT-seed,表 1,95.32,98.6,https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2026.1824634/full#T1,训练集微调，验证集选模型
+MO-MAE,表 3,95.3,98.8,https://arxiv.org/pdf/2605.26287#page=7,报告预训练与微调，没有给出相同的每类标注上限
+HamCls,表 3,96.65,98.85,https://arxiv.org/pdf/2603.21377#page=16,使用官方划分，输入 224 像素

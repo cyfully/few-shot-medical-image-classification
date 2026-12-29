@@ -16,3 +16,5 @@ results/sota/*/
 results/sota/*_classical.csv
 paper/cvpr.sty
 paper/ieeenat_fullname.bst
+docs/five/*.pptx
+docs/five/*.docx

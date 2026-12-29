@@ -1,0 +1,47 @@
+{
+ "datasets": {
+  "pathmnist": 9,
+  "bloodmnist": 8
+ },
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "shots": [
+  5,
+  10,
+  20
+ ],
+ "methods": [
+  "hog_svm",
+  "lbp_svm",
+  "glcm_svm",
+  "joint_svm",
+  "scratch_cnn",
+  "resnet18_probe",
+  "resnet18_tune",
+  "general_ridge",
+  "special_ridge",
+  "fusion_ridge",
+  "general_proto",
+  "special_proto",
+  "fusion_proto",
+  "uniform",
+  "agent"
+ ],
+ "primary": "BA (mean recall, percentage) at 5 shots, per task. Paired agent minus uniform and agent minus fixed fusion ridge. 95% t intervals across the ten paired draws.",
+ "secondary": "10 and 20 shots, ACC, macro F1, training gap, each individual expert, hand features and CNN/ResNet baselines.",
+ "scope": "Inductive. No extra source labels, no unlabelled images outside the support. Fixed pretrained visual encoders. No validation set. Old project has seen these test images.",
+ "agent": "5-fold balanced support-only out-of-fold predictions of six experts. Fit one nonnegative unit-sum weight vector by minimizing cross entropy plus 0.02 times squared weight norm over 120 projected gradient steps. No test adaptation.",
+ "cnn": "Three stages, random initialization, AdamW 60 epochs, checkpoints 1/10/30/60, no early stopping. ResNet18 ImageNet V1 with frozen stem through layer3, frozen BN statistics, train layer4+head for 15 epochs. Linear-only control uses the same initial head. Both use 128x128 images.",
+ "svm": "HOG, uniform LBP, GLCM; each and joint using support-fitted StandardScaler and RBF SVC(C=10, gamma=scale).",
+ "fixed_labels": "The support IDs reproduce earlier balanced draws. Blind evaluation refers only to this run, not an independent dataset."
+}

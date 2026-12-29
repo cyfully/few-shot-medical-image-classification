@@ -1,0 +1,12 @@
+{
+ "methods": 15,
+ "draws": 900,
+ "fitted_gate_vectors": 60,
+ "fold_checks": 300,
+ "summaries": 90,
+ "paired_intervals": 108,
+ "official_metrics_recomputed": 2700,
+ "prediction_files": 30,
+ "cnn_checkpoints": 240,
+ "resnet_layer4_updates": 60
+}

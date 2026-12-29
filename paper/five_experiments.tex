@@ -1,0 +1,128 @@
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{8pt}\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{PathMNIST} & \multicolumn{3}{c}{BloodMNIST}\\
+Method & 5 & 10 & 20 & 5 & 10 & 20 \\
+\midrule
+HOG + SVM & 35.20 & 38.52 & 41.09 & 42.30 & 47.60 & 52.85 \\
+LBP + SVM & 44.70 & 52.01 & 58.01 & 32.79 & 36.69 & 40.94 \\
+GLCM + SVM & 44.80 & 47.63 & 51.02 & 48.98 & 57.74 & 64.68 \\
+Joint SVM & 47.09 & 52.20 & 55.89 & 45.51 & 51.20 & 57.29 \\
+\midrule
+Scratch CNN & 47.23 & 53.99 & 56.81 & 63.71 & 73.90 & 80.53 \\
+\midrule
+ResNet18 probe & 71.59 & 75.99 & 78.66 & 59.46 & 65.70 & 70.20 \\
+ResNet18 fine-tune & 69.03 & 76.07 & 80.32 & 58.54 & 70.45 & 78.26 \\
+\midrule
+General ridge & 81.41 & 86.32 & 88.07 & 79.99 & 88.85 & 93.30 \\
+Specialist ridge & 93.89 & 95.06 & 95.04 & 92.58 & 95.87 & 97.19 \\
+Fused ridge & 93.82 & 95.16 & 95.06 & 92.33 & 95.97 & 97.32 \\
+General prototype & 78.57 & 82.04 & 83.74 & 74.23 & 80.09 & 83.30 \\
+Specialist prototype & 93.41 & 94.73 & 95.09 & 88.96 & 92.42 & 93.21 \\
+Fused prototype & 93.44 & 94.82 & 95.05 & 88.84 & 92.35 & 93.27 \\
+\midrule
+Uniform weights & 93.29 & 94.79 & 94.82 & 90.97 & 95.00 & 96.55 \\
+Adaptive agent & 93.95 & 95.16 & 95.15 & 92.05 & 95.73 & 97.26 \\
+\bottomrule\end{tabular}
+\caption{Mean balanced accuracy (\%) for 10 matched draws per column. The header gives the labeled images per class. All methods share the same draw. The final two rows operate on exactly the same six fitted classifiers.}\label{tab:main}
+\end{table*}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrrr}
+\toprule
+Task & Epoch & Train & Test & Gap \\
+\midrule
+Tissue & 1 & 16.22 & 16.06 & 0.16 \\
+ & 10 & 36.67 & 20.59 & 16.08 \\
+ & 30 & 99.33 & 36.72 & 62.61 \\
+ & 60 & 100.00 & 50.12 & 49.88 \\
+Blood & 1 & 15.75 & 13.72 & 2.03 \\
+ & 10 & 31.50 & 19.72 & 11.78 \\
+ & 30 & 99.25 & 47.36 & 51.89 \\
+ & 60 & 100.00 & 63.52 & 36.48 \\
+\bottomrule\end{tabular}
+\caption{Scratch CNN with five labeled images per class. The gap is mean training ACC minus mean test ACC in points. Test scores were computed after the training schedule was complete.}\label{tab:gap}
+\end{table}
+
+\subsection{Handcrafted features and sample efficiency}
+Table~\ref{tab:main} reports the full set of models. With five labels per class, the joint SVM obtains 47.09\% BA on tissue and 45.51\% on blood. On blood the co-occurrence descriptor alone reaches 48.98\%. Concatenating all feature families therefore costs 3.48 points compared with the single descriptor on this task. At twenty tissue labels per class, LBP alone also exceeds the combined SVM. Extra dimensions can be costly when only a few examples define the boundary. The grayscale baselines additionally discard stain and color information.
+
+\subsection{Generalization of the scratch CNN}
+The network reaches 100\% training accuracy on both five-shot tasks at epoch 60 (Table~\ref{tab:gap}). Mean test accuracy reaches only 50.12\% on tissue and 63.52\% on blood. Both test curves continue upward after epoch 30 even though training accuracy is already near saturation. These observations indicate a substantial generalization gap. They do not show a downturn in test accuracy or imply that stopping at epoch 30 would have performed better. The blood CNN also improves from 63.71\% to 80.53\% BA when the quota rises from five to twenty.
+
+\subsection{Transfer and task-specific features}
+Fine-tuning the last residual stage changes five-shot BA relative to the linear probe by $-2.56$ points for tissue and $-0.92$ for blood. At twenty examples per class these differences become $+1.66$ and $+8.06$ points. The two training ranges use the same initialization and optimizer for the head. Our data are consistent with limited labels making additional trainable parameters less useful under this particular schedule.
+
+With the ridge head fixed, replacing general features with specialist features increases five-shot BA by 12.48 points on tissue and 12.59 on blood. Fusion achieves 93.82\% and 92.33\%, slightly below the corresponding specialist-only results. These differences are conditional on the chosen checkpoints. The architectures, upstream data and pretraining objectives are not controlled by this substitution.
+
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrrr}
+\toprule
+Task & vs. uniform & 95\% interval & vs. fused \\
+\midrule
+Tissue 5 & +0.66 & [+0.16, +1.16] & +0.12 \\
+Tissue 10 & +0.37 & [+0.17, +0.58] & +0.01 \\
+Tissue 20 & +0.33 & [+0.17, +0.49] & +0.09 \\
+Blood 5 & +1.08 & [+0.60, +1.57] & -0.28 \\
+Blood 10 & +0.73 & [+0.36, +1.10] & -0.24 \\
+Blood 20 & +0.72 & [+0.47, +0.96] & -0.06 \\
+\bottomrule\end{tabular}
+\caption{Adaptive minus fixed controls in percentage points. Intervals refer to the paired comparison with uniform weights. The fused control fits a single ridge classifier.}\label{tab:diff}
+\end{table}
+
+\subsection{Incremental contribution of the decision agent}
+On five-shot tissue classification, the specialist ridge weight moves from 26.0\% for draw 0 to 93.1\% for draw 1. The weights therefore change even when the task, feature extractors and budget stay fixed. This observation alone says little about generalization.
+
+Table~\ref{tab:diff} compares decisions on exactly the same scores. At five shots, the agent improves on uniform weights for eight of ten tissue draws and nine of ten blood draws. The differences have 95\% intervals of $[0.16,1.16]$ and $[0.60,1.57]$ points, respectively. The other four intervals are also positive. Uniform aggregation assigns a third of its weight to the two general-only heads even when they underperform. The agent can reduce that share.
+
+The single-model controls qualify the finding. Compared with fixed fused ridge, five-shot differences are $+0.12$ points on tissue and $-0.28$ on blood. The corresponding intervals are $[-0.13,0.38]$ and $[-0.73,0.17]$. Against specialist ridge alone they are $+0.06$ and $-0.53$ points. The best individual expert by mean BA on blood also exceeds the agent at the two larger budgets. Choosing the best expert after seeing test scores would itself require information unavailable at deployment. Nevertheless, specialist ridge is a simple pre-specified candidate with strong performance. Our experiments establish a benefit over naive averaging without establishing that the additional decision cost is necessary.
+
+\paragraph{Weight exchange across support sets.}
+After the primary analysis we examined whether a weight vector works especially well on the draw that produced it. Keeping the six base predictors fixed, we substituted each of the nine weight vectors from the other draws of the same dataset and quota, then averaged their individual BA values. Own minus exchanged weights gave $+0.02$, $+0.03$ and $+0.02$ points on tissue and $-0.14$, $-0.10$ and $-0.03$ points on blood, in increasing quota order. We found little evidence for a consistent advantage of refitting the weights on each particular draw. This diagnostic reuses other labeled sets, which may overlap with the current one, and cannot serve as a cost-matched deployment comparison.
+
+\begin{table*}[t]
+\centering\small\setlength{\tabcolsep}{8pt}\begin{tabular}{lrrrrrr}
+\toprule
+& \multicolumn{3}{c}{PathMNIST} & \multicolumn{3}{c}{BloodMNIST}\\
+System & 5 & 10 & 20 & 5 & 10 & 20 \\
+\midrule
+SPARSE & 75.1 & 83.5 & 89.4 & 86.8 & 89.5 & 92.5 \\
+SPARSE ensemble & 77.8 & 87.3 & 90.9 & 88.7 & 90.7 & 93.9 \\
+SGAN & 10.0 & 9.9 & 9.5 & 17.3 & 17.1 & 17.3 \\
+MatchGAN & 18.7 & 37.2 & 33.5 & 30.2 & 40.7 & 64.9 \\
+CISSL & 36.7 & 33.2 & 43.9 & 46.3 & 50.5 & 55.6 \\
+SEC-GAN & 45.3 & 65.7 & 64.9 & 81.3 & 85.1 & 91.3 \\
+TripleGAN & 67.6 & 79.2 & 80.1 & 86.2 & 89.0 & 91.7 \\
+ECGAN & 18.6 & 5.0 & 8.4 & 24.1 & 26.6 & 31.1 \\
+\midrule
+Adaptive agent & 93.95 & 95.16 & 95.15 & 92.05 & 95.73 & 97.26 \\
+\bottomrule\end{tabular}
+\caption{Scores by labels per class (\%). The first eight rows reproduce the per-class results reported by the SPARSE authors in their appendix~\cite{sparse}, including six methods evaluated by those authors. Our row reports BA on new fits.}\label{tab:few}
+\end{table*}
+\begin{table}[t]
+\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{lrr}
+\toprule
+Published setting & Tissue & Blood \\
+\midrule
+MedMamba-B~\cite{medmamba} & 96.40 & 98.30 \\
+MedViTV2-L~\cite{medvitv2} & 97.70 & 98.70 \\
+MedLiT-seed~\cite{mlseed} & 95.32 & 98.60 \\
+MO-MAE~\cite{momae} & 95.30 & 98.80 \\
+HamCls~\cite{hamcls} & 96.65 & 98.85 \\
+\midrule
+Ours, 20 per class & 96.70 & 96.93 \\
+\bottomrule\end{tabular}
+\caption{Test ACC (\%) under different resource assumptions. Published results are from the original papers and have no matched five-, ten- or twenty-shot constraint.}\label{tab:standard}
+\end{table}
+
+\subsection{Comparison with previously reported few-shot results}
+SPARSE~\cite{sparse} retains the native $128\times128$ resolution, uses the remaining training examples as unlabeled data and selects a checkpoint using validation accuracy. We follow its per-class reporting convention by computing mean recall across all classes. The SPARSE ensemble reports 77.8\% for five-shot PathMNIST and 88.7\% for five-shot BloodMNIST. The corresponding differences for our system are 16.15 and 3.35 points (Table~\ref{tab:few}). External pretraining, unlabeled images, validation access, image transformations and support draws differ across studies. These are comparisons with published scores and do not isolate the agent.
+
+The number of candidate classes also matters. A study evaluating tasks constructed from only three held-out cell types may use the same number of labels per class as our setup. Such scores answer a different generalization question from predicting all eight classes on the official test split. We exclude reduced-way episodes from the numerical comparison.
+
+\subsection{Comparison with conventional training protocols}
+Table~\ref{tab:standard} changes the metric to ordinary test accuracy. We take the B model from MedMamba Table 6, the large model from MedViTV2 Table 4, the seed model from MedLiT Table 1 and the respective systems from Table 3 in MO-MAE and HamVision. MedMamba and MedViTV2 describe splits with 89,996 tissue and 11,959 blood training images. MedLiT fine-tunes on the training split and uses validation checkpoint selection. HamCls uses the official splits at 224 pixels. MO-MAE reports pretraining and fine-tuning without a matched per-class quota.
+
+With twenty labeled examples per class, our test accuracy is 96.70\% for tissue and 96.93\% for blood. These values trail the largest numbers in the table by about 1.00 and 1.92 points. Differences in scale and supervision preclude a matched-resource state-of-the-art claim.
+
+\paragraph{Reproducibility.}
+The archive records training indices, initialization seeds, out-of-fold scores, class decisions and paired contrasts. We checked the 300 validation folds, refitted all 60 sets of decision weights from stored scores, verified changes in the last residual stage for all 60 fine-tuned fits and recomputed 2,700 metric values against the original test labels. During reproducibility checks we replaced a duplicate run for tissue seed 4 at five shots with a six-thread CPU fit to match the other scratch CNN runs. This changed only the corresponding mean CNN row (47.15 to 47.23 BA), leaving all agent contrasts unchanged.

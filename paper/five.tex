@@ -1,0 +1,94 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[OT1]{fontenc}
+\usepackage[pagenumbers]{cvpr}
+\usepackage{graphicx,booktabs,amsmath,amssymb}
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\DeclareMathSizes{10}{10}{7}{7}
+\newcommand{\tile}[1]{\includegraphics[width=.235\linewidth]{../docs/five/assets/five/#1.png}}
+\input{five_values}
+\title{Separating Feature Transfer from Adaptive Classifier Weighting\\in Few-Shot Medical Image Classification}
+\author{Pattern Recognition Course Project}
+\begin{document}
+\maketitle
+\begin{abstract}
+A strong pretrained encoder can explain much of the accuracy of an adaptive image classification system. We compare five method families under identical label draws on nine-class colorectal histology and eight-class blood cell classification. Each draw supplies five, ten or twenty images per class. A decision agent estimates the reliability of six classifiers through cross-validation within the draw, learns a convex combination of their scores and freezes the decision before inference. A control averages the same six classifiers. \abstractresults{} The paired design separates the effect of adaptive weighting from the performance of the underlying representations. We distinguish comparisons at fixed labels per class from published scores under standard training protocols.
+\end{abstract}
+
+\section{Introduction}
+Consider a collection of blood cell images with five labeled examples of each of eight cell types. An end user can train a small convolutional network, reuse a generic model or apply a specialist encoder. Even when the specialist is available, choosing how to turn its features into predictions is difficult. A holdout set with one image per class would consume a fifth of the labeled data. Access to a large labeled validation set would change the resource assumptions.
+
+We study a system that reserves no additional labels for model selection. Its task-level agent has six actions available for a hard selection, but may also choose intermediate mixtures. It observes which classes are confused when each base model predicts held-out support examples. The agent updates the mixture using this feedback, then requests a fit of the base classifiers on all available labels. At inference, the weights remain the same for all test images belonging to that task and draw.
+
+The analysis addresses three sources of apparent improvement. First, the representation can already separate most classes before any sophisticated adaptation. Second, combining several predictors can improve performance even with fixed weights. Third, predictions on a handful of held-out examples can be too noisy to identify the most useful combination. To distinguish these effects we pair every comparison by the exact identities of the labeled images.
+
+\begin{figure}[t]
+\centering
+\tile{original}\hfill\tile{hog}\hfill\tile{lbp}\hfill\tile{glcm}\\[-1pt]
+\small
+\makebox[.235\linewidth]{Input}\hfill\makebox[.235\linewidth]{HOG}\hfill\makebox[.235\linewidth]{LBP}\hfill\makebox[.235\linewidth]{GLCM}
+\caption{A training monocyte from BloodMNIST (index 2561) and three numerical descriptions. The last image displays log co-occurrence counts for a one-pixel horizontal offset. The classifier uses several offsets.}
+\label{fig:descriptors}
+\end{figure}
+
+\section{Related Work}
+\paragraph{Representations.}
+Histograms of oriented gradients~\cite{hog}, local binary patterns~\cite{lbp} and gray-level co-occurrence statistics~\cite{glcm} provide complementary descriptions of shape and texture. Figure~\ref{fig:descriptors} illustrates their responses on one of our labeled images. Residual networks~\cite{resnet} can transfer features from natural image classification. Self-supervised visual pretraining further enables frozen representations. We use DINOv2~\cite{dinov2}, Phikon-v2~\cite{phikon} and DinoBloom~\cite{dinobloom} to examine how much a specialist changes results when the downstream classifier stays fixed.
+
+\paragraph{Few-shot classification.}
+A class prototype summarizes the support examples by a center in embedding space~\cite{proto}. A simple linear classifier provides an alternative when learning a new encoder is difficult. SPARSE~\cite{sparse} uses class-conditioned image translation and unlabeled images. Its appendix reports multiple baselines, including TripleGAN~\cite{triplegan}, on the same two datasets under fixed class quotas. We compare against those reported results separately from systems trained under conventional benchmark protocols.
+
+\paragraph{Learning a combination.}
+Our agent implements a constrained form of stacked generalization~\cite{stacking}. Each candidate provides out-of-fold scores for the available labels. The learned action is a vector of six weights. A single uniform combination forms the main control for the value of the decision. The experiment evaluates an optimization-based agent. It does not establish an advantage of reinforcement learning or a large language model.
+
+\section{Method}
+\subsection{Data available to the agent}
+Let $S=\{(x_i,y_i)\}_{i=1}^{n}$ denote a labeled support set with $n=kC$, where $C$ is the number of classes and $k$ the labels available per class. The sampler draws examples from the official training split using class labels, so support construction assumes access to a balanced set. After sampling, each learner receives only $S$ and any stated pretrained weights. The test set supplies images for inference. Neither its labels nor the official validation split enter the fitting procedure. We do not fit a graph, a mean or a normalization rule on extra unlabeled images.
+
+\subsection{Five families of models}
+\paragraph{Handcrafted features and SVM.}
+We average adjacent $2\times2$ pixels, convert the result to luminance and work at $64\times64$ pixels. HOG uses nine orientations, $8\times8$ cells and $2\times2$ blocks with L2-Hys normalization, giving 1,764 coordinates. Uniform LBP uses eight neighbors at radius one and sixteen at radius two. Histograms over the whole image and four quadrants yield 140 features. Co-occurrence matrices use 16 gray levels, distances of one, two and four pixels and four angles. Six statistics per matrix give 72 coordinates. For the combined SVM we concatenate the 1,976 coordinates. Each of the four SVMs uses support-only standardization, an RBF kernel with the scale setting for its bandwidth and penalty 10.
+
+\paragraph{Training from scratch.}
+A three-stage RGB CNN uses 24, 48 and 96 output channels. Each stage has a stride-two $3\times3$ convolution, batch normalization, a rectified linear unit and a stride-two max pool. A linear classifier reads the resulting $2\times2$ feature maps. We train all parameters for 60 full-batch epochs with AdamW, a learning rate of 0.003 and weight decay 0.001. We store predictions at epochs 1, 10, 30 and 60. The last epoch is fixed for comparison. The other snapshots are used to describe the training gap after fitting.
+
+\paragraph{ResNet18 transfer.}
+We load ImageNet-pretrained weights and replace the output layer. The probe trains only the new linear layer. The fine-tuning condition updates this head and the fourth residual group. Both start from the same head weights, keep batch normalization statistics fixed and train for 15 epochs using AdamW. The head learning rate is 0.003 and the last residual group's rate is 0.0001. Since the preceding layers are fixed, their activations can be cached without affecting the parameter updates. Both CNN and ResNet18 receive $128\times128$ RGB images normalized by ImageNet channel statistics. Architecture, color, training duration and resolution vary across model families. Only the paired within-family contrasts isolate specific changes.
+
+\paragraph{Frozen encoders and fitted heads.}
+Each image is resized to $224\times224$ and passed through a general encoder and the appropriate specialist. For each encoder we average the original and $180^\circ$ views of the class token, the patch mean and the patch standard deviation. We normalize each block to unit norm, subtract its support mean and normalize again. During cross-validation the mean is fitted anew on each training fold. Inner products for these blocks receive weights 0.45, 0.35 and 0.20. The fused kernel assigns 0.25 to the general representation and 0.75 to the specialist.
+
+Let $K$ denote the support Gram matrix, $T$ the query-to-support similarities and $Y$ the one-hot label matrix. We fit a multiclass ridge classifier with scores
+\begin{equation}
+   H_{\mathrm{ridge}}=T(K+0.3I)^{-1}Y .
+\end{equation}
+For the prototype alternative, let $a_c$ assign equal mass to the support images of class $c$ and zero to the rest. Its score for that class is $Ta_c/\sqrt{a_c^\top K a_c}$. The general, specialist and fused representations each support both heads, producing six classifiers.
+
+\paragraph{Adaptive decision agent.}
+For a single image, we center each classifier's scores across classes and rescale them to standard deviation 2.5 with a denominator floor of $10^{-7}$. This makes scores of different origins comparable. We partition $S$ into five stratified folds. The resulting $C\times6$ matrix $Z_i$ for each image $i$ is computed entirely from classifiers trained without its fold. For $k=5$, each classifier sees four examples per class and predicts the remaining one.
+
+Starting at the uniform vector, the agent receives feedback from the cross-entropy of these predictions. It chooses a task-specific action by minimizing
+\begin{equation}
+ \mathcal{L}(w)=-\frac1n\sum_i\log[\mathrm{softmax}(Z_iw)]_{y_i}
+                  +0.02\|w\|_2^2
+\end{equation}
+over nonnegative weights summing to one. We run 120 projected gradient steps with an initial step size of 0.25 for each iteration and halve it when necessary to avoid increasing the objective. The final classifiers are refitted on $S$. The predicted class maximizes the weighted vector of six standardized scores. Our uniform control uses the identical scores with weight $1/6$ per classifier. The action is chosen once per support set. A decision can be suboptimal when the small validation folds fail to represent the true variation in a class.
+
+\section{Experiments}
+\subsection{Protocol}
+We evaluate PathMNIST and BloodMNIST from MedMNIST+~\cite{medmnist}. These tasks distinguish nine colorectal tissue classes and eight blood cell categories. The official training sets contain 89,996 and 11,959 images. We restrict access to 45, 90 or 180 labeled tissue images and 40, 80 or 160 labeled blood images. The official test sets contain 7,180 and 3,421 images. We use ten draws per task with seeds 0 through 9. For a given seed we sample 20 examples per class without replacement and use nested prefixes of 5, 10 and 20 examples. All 15 configurations receive exactly the same support indices for a given task, budget and seed.
+
+The primary metric is balanced accuracy (BA), the arithmetic mean of the class recalls. We also report ordinary accuracy (ACC) and macro F1. We average results over draws, subtract paired values before rounding and report two-sided 95\% Student intervals with nine degrees of freedom. These intervals describe sensitivity to the sampled support sets, conditional on the same test images. The comparisons at five labels per class against uniform aggregation and the fixed fused ridge classifier were specified before model fitting. Secondary comparisons are exploratory and receive no multiplicity adjustment.
+
+\input{five_experiments}
+\section{Limitations}
+Our balanced sampler guarantees representation of every class. A clinical stream could omit a rare class entirely. An algorithm trained only on observed classes cannot resolve that problem by changing its weights. At five examples per class, each internal fold tests only a single example of each type. Several experts share an encoder, so correlated errors and a single atypical image may alter the decision substantially.
+
+The study separates downstream supervision from upstream pretraining. We did not train the foundation models and cannot establish that their pretraining sources are fully disjoint from all downstream sources. We also do not measure annotation time or independently sample new hospitals. Earlier project iterations examined the official test sets and the same support draws. We saved predictions before using test labels for the present scoring stage, but the study remains a retrospective benchmark. A new cohort with independently collected labels would be needed for a stronger assessment.
+
+\section{Conclusion}
+\finalresults{} These findings assume balanced labels and access to the frozen encoders.
+\clearpage
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references,active_sources,routing_sources,five_sources}
+\end{document}

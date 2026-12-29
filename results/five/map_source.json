@@ -1,0 +1,6 @@
+{
+ "dataset": "bloodmnist",
+ "seed": 0,
+ "train_id": 2561,
+ "label": 5
+}
