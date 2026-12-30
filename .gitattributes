@@ -5,3 +5,7 @@ results/active/** -text
 results/feature_study/** -text
 results/coverage_guard/** -text
 results/five/** -text
+results/agent_gain/** -text
+results/scale/** -text
+results/pair_features/** -text
+*.pptx binary

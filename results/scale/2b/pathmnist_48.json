@@ -1,0 +1,35 @@
+{
+ "dataset": "pathmnist",
+ "draw": 48,
+ "seed": 90427,
+ "name": "pathmnist_48",
+ "image_hash": "f64885c1334dc8984f86d5beb9c297fec16d4315511eb339ef1a0a7fee73597a",
+ "example_ids": [
+  18417,
+  89414,
+  20442,
+  64093,
+  13554,
+  46803,
+  20817,
+  25652,
+  47840
+ ],
+ "model": "Qwen3VL-2B-Instruct-Q4_K_M",
+ "prompt": "图中每行3张训练样图，按从左到右、从上到下依次为脂肪、背景、碎屑、淋巴细胞、黏液、平滑肌、正常黏膜、肿瘤基质、肿瘤上皮。为这组少样本分类任务设计一份通用特征提取方案。观察各类的染色、纹理和空间结构差异，从以下六个工具选互补且最能区分类别的三个，组合应用到全部图片。color 全图颜色，texture 全图纹理，layout 全图空间分布，crop_color 局部颜色，crop_texture 局部纹理，crop_layout 局部空间分布。局部窗口为深紫色信号最强的区域。只返回三个不重复的英文工具名，英文逗号分隔，不解释。",
+ "answer": "color,texture,layout",
+ "tools": [
+  "color",
+  "texture",
+  "layout"
+ ],
+ "seconds": 1.906,
+ "usage": {
+  "completion_tokens": 6,
+  "prompt_tokens": 321,
+  "total_tokens": 327,
+  "prompt_tokens_details": {
+   "cached_tokens": 4
+  }
+ }
+}

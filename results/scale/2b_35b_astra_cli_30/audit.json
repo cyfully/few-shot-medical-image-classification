@@ -1,0 +1,21 @@
+{
+ "script": "1ebc849a32be00b4af8fcb8a8a9593658f25adfeb86b1975cbd5a6b66795c954",
+ "total_groups": 30,
+ "gpt_raw_replay": 159015,
+ "unchanged_qwen_trials": true,
+ "all_main_scores_checked": true,
+ "all_30_grids_matched": true,
+ "verified_all_plans": true,
+ "cli_versions": [
+  "codex-cli 0.177.4"
+ ],
+ "text_only_mismatches": {
+  "pathmnist": 14,
+  "bloodmnist": 0
+ },
+ "plan_seals": {
+  "2b": "f06f0e298bc831c0d5100e13f9c1cf5a515999cdea23702eddea817c99c47dea",
+  "35b": "1da583b060b54b2dcd710d5396ac22a05e23d359aa79b5a138a5fa6ad7f6557f",
+  "astra_cli": "80c883e9236807aa4db6c8811a9f1b69c549c9078e4a36493093b31459e2d8ec"
+ }
+}

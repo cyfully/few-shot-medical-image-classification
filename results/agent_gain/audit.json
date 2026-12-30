@@ -1,0 +1,38 @@
+{
+ "script": "2a447d0a12bd64dfa4cf4a98a7b60c6a8b2509b936a408df7503695eb1919181",
+ "scoring": "f264f56c49b74dcabf9ff3ba474015330c2b5c2b3f21d17189f6f68432511b6c",
+ "plans": {
+  "2b": "f06f0e298bc831c0d5100e13f9c1cf5a515999cdea23702eddea817c99c47dea",
+  "35b": "1da583b060b54b2dcd710d5396ac22a05e23d359aa79b5a138a5fa6ad7f6557f",
+  "astra_cli": "80c883e9236807aa4db6c8811a9f1b69c549c9078e4a36493093b31459e2d8ec"
+ },
+ "banks": {
+  "pathmnist": "8b132900bdc65092f221fa8400c78ab1897d1ae603863f9844dbd11176e0af17",
+  "bloodmnist": "d1624775d50e77711d72396f22f000f00c18f2fd294931bd054f4c734a4e0aac"
+ },
+ "outputs": {
+  "individual_trials": "e861658f51aee0c00e7022fbb3d19b1fe40d4116c201d6ade3e7a1c1868668c2",
+  "control_trials": "1cd8364a3947c4292bb750126916298c0241ed1fef01c9ccc1b3f33e714e2345",
+  "gating_trials": "49291c05629565ccb003d6d43c3b277fcbbf607295a5c153eadfb4792b7aa1f5",
+  "trials": "0f56847dbefa0603e2973e52372d93cb4ce76b94744a6758dea9bfdf8649059e",
+  "by_margin_trials": "ab89da94242164aa99222ba8daf465df52acab81073cef5f686c47df4a09ef3f",
+  "attribution_trials": "18937cf2b41b4094bedf5e4744db738917cd5d3aa6e65feb23cd390444140418",
+  "gating": "701eb2b97c0f9d4f5a081df6b18d0eaa606ce476ccdb6abd92f9197c4ab37488",
+  "individual": "086b23ec6c114191cdf8beec36b2daccd32969dabbc3fdfd8b252b9a6f54d2f0",
+  "contrasts": "bac2acfe9522d8e1b1d07504043e12f829a13a48f2dd4e325155f999de27ec58",
+  "summary": "f0fdbf0122dee725a999423d488144d80f9c3e1e2ed44d71c2f2723dcf3faeba",
+  "classes": "d58a114c3bf6602370e057361938cdc8c360fcc152384cb1028b9f331f1d1bf4",
+  "confusions": "cfb1fec13a2cecaa657fb2695d6514c91c6788f6767f7afa964f199f67f56a45",
+  "by_margin": "53b3b10cca94b8c88da7c3ff8504957845e808b51a343f14a372302c8861a4c3",
+  "attribution": "3aaf84fe3c350b79947fb3c1f418dd7134a1aff6c1f45472f67141807c03ca46"
+ },
+ "baseline_predictions": 159015,
+ "all_combinations_verified": 630,
+ "checks": [
+  "DINO, 20 triplets and all-six reproduce archived predictions",
+  "Recomputed BA pairs match the 3-model experiment",
+  "Shapley values sum to gain in every group and class",
+  "Corrected minus spoiled = net correct",
+  "Control plus selection decomposes total gain"
+ ]
+}

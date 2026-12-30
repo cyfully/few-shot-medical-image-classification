@@ -1,5 +1,56 @@
 # 少样本医学图像分类与智能体决策
 
+## 通用模型与智能体选取特征的增益
+
+[最新汇报 PPT](presentation/课堂汇报-DINO与智能体增益.pptx) · [放映 PDF](presentation/课堂汇报-DINO与智能体增益.pdf) · [讲稿与答疑](presentation/讲稿与问答-DINO与智能体增益.md) · [原图表版 slides_charts](presentation/slides_charts%283%29.pptx)
+
+最新汇报共 24 页。前 13 页主讲 10 分钟，其余 11 页用于 5 分钟答疑。公开版以成员编号标识分工。
+
+对每类只有五张标注的两个分类任务，比较冻结的 DINOv2-S 与补充像素特征后的表现。每个任务使用 15 组训练样本，三种视觉语言模型看相同的训练拼图，各选三项工具。程序计算特征，核岭分类器使用当前标注拟合。表中为平均平衡准确率 BA，差值先逐组计算再四舍五入。
+
+| 方案 | 组织 BA | 较基线变化 | 血细胞 BA | 较基线变化 |
+| --- | ---: | ---: | ---: | ---: |
+| DINOv2-S | 81.49% | — | 80.46% | — |
+| 加入千问 2B 选择的特征 | 85.26% | +3.78 | 87.83% | +7.38 |
+| 加入千问 35B 选择的特征 | 85.23% | +3.75 | 88.01% | +7.55 |
+| 加入 GPT-6.3 Astra 选择的特征 | 85.13% | +3.65 | 89.05% | +8.60 |
+
+每一种融合方案在两个任务的 15 组中都超过单用 DINOv2-S。增益主要来自补充像素信息。血细胞上仅提供类别名也能复现 GPT 的选择，尚无充分证据表明每组都需要重新看样图。低分差图片选择实验基于离线回放，没有测量实际加速。
+
+[增益分析](results/agent_gain/DINO与智能体增益分析.md) · [三种模型的实验报告](results/scale/GPT6.3与千问特征决策对照.md) · [逐组记录](results/agent_gain/trials.csv) · [类别变化](results/agent_gain/classes.csv) · [工具贡献](results/agent_gain/attribution.csv) · [选择性融合](results/agent_gain/gating.csv) · [实验设计](results/scale/design.json)
+
+### 在本地核对结果
+
+用 Python 3.10 或更高版本执行下列命令。只读取已公开的文件，不下载数据、不调用模型。
+
+~~~powershell
+python check_gain_public.py
+~~~
+
+检查包含 90 份模型决策、同组增益与置信区间、各类别及各工具分摊值、按分差选图的统计。原图、权重、逐图预测和特征缓存均未上传。核对逐图预测需要从原始数据重新计算。
+
+### 使用保存的决策重算分类结果
+
+在独立工作副本中操作，重跑会更新本地结果。沿用下方五组实验中的 Windows Python 环境、两套 MedMNIST+ 128 数据集和 DINOv2-S 预训练权重。完成其中两条带有 --encoder dinov2 的特征提取命令后，执行以下步骤。旧版额外视图供原始预测对照检查使用。
+
+~~~powershell
+$py = '.\.runtime\python\python.exe'
+& $py -B -X utf8 scale_plan.py prepare
+& $py -B -X utf8 glimpse_views.py
+& $py -B -X utf8 glimpse_agent.py
+& $py -B -X utf8 scale_eval.py --build --sizes 2b 35b
+& $py -B -X utf8 scale_eval.py --sizes 2b 35b astra_cli
+& $py -B -X utf8 scale_direct.py --sizes 2b 35b --check
+& $py -B -X utf8 scale_direct.py --sizes astra_cli --check
+& $py -B -X utf8 astra_report.py
+& $py -B -X utf8 agent_gain.py
+& $py -B -X utf8 agent_gain_report.py
+~~~
+
+上述步骤复用已保存的选择，不发起在线推理。重新调用在线模型时，scale_codex.py 会通过已登录的 Codex 提交缺少决策记录的训练拼图，消耗账号额度。在线输出可能有波动。不同硬件与软件版本也可能导致逐图检查出现差异。公开版保留实验与评分代码，课程汇报直接提供可编辑文件。
+
+## 历史版本 · 五组分类方法对照
+
 在 PathMNIST 和 BloodMNIST 上对比五组方法，覆盖手工特征与 SVM、从零训练 CNN、ResNet18 迁移与微调、冻结基础模型与自训分类器、智能体自适应分类。每类 5、10、20 张标注各做 10 次配对抽样，共完成 900 组评估。
 
 系统用冻结的视觉编码器提取特征，按当前标签训练六个分类器，再让一个任务级智能体根据五折预测拟合组合权重。每个任务只使用当次标注，不需要额外一批训练策略的标签。旧版的主动选图、正常黏膜补选与跨任务 Q 网络是另外的实验，不计入本版任何一行。

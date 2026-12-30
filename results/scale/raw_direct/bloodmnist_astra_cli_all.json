@@ -1,0 +1,11 @@
+{
+ "dataset": "bloodmnist",
+ "sizes": [
+  "astra_cli"
+ ],
+ "groups": 15,
+ "predictions": 51315,
+ "check": true,
+ "script": "9659ab07c239b727d9a2cbe3952125fff1a4f6b2aa3e96d4228a83b9a07c2bca",
+ "pred_file": "831ca3b118c691bac4210efacf7b239243abfbfaff389cdf0ac01f3cb2013cbb"
+}

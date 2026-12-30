@@ -1,0 +1,37 @@
+{
+ "dataset": "pathmnist",
+ "draw": 69,
+ "seed": 90434,
+ "name": "pathmnist_69",
+ "image_hash": "885423ae1898d7700a99e4b4dcc0279b7f148848cc6ec25860404a7ed1f3a810",
+ "example_ids": [
+  70591,
+  11352,
+  33116,
+  201,
+  14968,
+  80911,
+  89810,
+  34846,
+  65465
+ ],
+ "model": "gpt-6.3-astra",
+ "transport": "codex exec",
+ "prompt": "图中每行3张训练样图，按从左到右、从上到下依次为脂肪、背景、碎屑、淋巴细胞、黏液、平滑肌、正常黏膜、肿瘤基质、肿瘤上皮。为这组少样本分类任务设计一份通用特征提取方案。观察各类的染色、纹理和空间结构差异，从以下六个工具选互补且最能区分类别的三个，组合应用到全部图片。color 全图颜色，texture 全图纹理，layout 全图空间分布，crop_color 局部颜色，crop_texture 局部纹理，crop_layout 局部空间分布。局部窗口为深紫色信号最强的区域。只返回三个不重复的英文工具名，英文逗号分隔，不解释。",
+ "answer": "color,texture,layout",
+ "tools": [
+  "color",
+  "texture",
+  "layout"
+ ],
+ "seconds": 13.39,
+ "usage": {
+  "input_tokens": 11199,
+  "cached_input_tokens": 7424,
+  "cache_write_input_tokens": 0,
+  "output_tokens": 27,
+  "reasoning_output_tokens": 16
+ },
+ "cli_version": "codex-cli 0.177.4",
+ "tool_calls": 0
+}

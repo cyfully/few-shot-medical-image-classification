@@ -1,0 +1,9 @@
+{
+ "plans_verified": true,
+ "script": "f264f56c49b74dcabf9ff3ba474015330c2b5c2b3f21d17189f6f68432511b6c",
+ "trials": 30,
+ "inputs": {
+  "pathmnist": "8b132900bdc65092f221fa8400c78ab1897d1ae603863f9844dbd11176e0af17",
+  "bloodmnist": "d1624775d50e77711d72396f22f000f00c18f2fd294931bd054f4c734a4e0aac"
+ }
+}

@@ -1,0 +1,12 @@
+{
+ "dataset": "bloodmnist",
+ "sizes": [
+  "2b",
+  "35b"
+ ],
+ "groups": 15,
+ "predictions": 102630,
+ "check": true,
+ "script": "9659ab07c239b727d9a2cbe3952125fff1a4f6b2aa3e96d4228a83b9a07c2bca",
+ "pred_file": "2fd8af3ff775342a555f3962e54393b1819478f2128e3f80f9b4b694a1c2b008"
+}

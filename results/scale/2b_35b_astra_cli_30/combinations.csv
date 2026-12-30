@@ -1,0 +1,11 @@
+﻿dataset,size,combination,frequency
+pathmnist,2b,color+texture+layout,15
+pathmnist,35b,color+texture+layout,12
+pathmnist,35b,texture+layout+crop_texture,3
+pathmnist,astra_cli,color+texture+layout,7
+pathmnist,astra_cli,color+texture+crop_texture,7
+pathmnist,astra_cli,color+texture+crop_layout,1
+bloodmnist,2b,color+texture+layout,15
+bloodmnist,35b,color+texture+layout,13
+bloodmnist,35b,color+texture+crop_texture,2
+bloodmnist,astra_cli,color+layout+crop_texture,15

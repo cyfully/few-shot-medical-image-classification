@@ -1,0 +1,12 @@
+{
+ "dataset": "pathmnist",
+ "sizes": [
+  "2b",
+  "35b"
+ ],
+ "groups": 15,
+ "predictions": 215400,
+ "check": true,
+ "script": "9659ab07c239b727d9a2cbe3952125fff1a4f6b2aa3e96d4228a83b9a07c2bca",
+ "pred_file": "88cb21e24379a874e50413f9768c466f0bb94dee9cc778873b6ba0cc12be4407"
+}

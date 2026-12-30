@@ -1,0 +1,11 @@
+{
+ "dataset": "pathmnist",
+ "sizes": [
+  "astra_cli"
+ ],
+ "groups": 15,
+ "predictions": 107700,
+ "check": true,
+ "script": "9659ab07c239b727d9a2cbe3952125fff1a4f6b2aa3e96d4228a83b9a07c2bca",
+ "pred_file": "0545ab8c2a9e15765169dff481fe65f53efd809604df88d51f735bc364b99441"
+}

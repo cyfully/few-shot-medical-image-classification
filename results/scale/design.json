@@ -1,0 +1,542 @@
+{
+ "tasks": [
+  {
+   "dataset": "bloodmnist",
+   "draw": 30,
+   "seed": 90421,
+   "name": "bloodmnist_30",
+   "image_hash": "e77d7b2731c087d6a47f08f2e059c3aa80933d47d249f33bc3c45d19d97aa419",
+   "example_ids": [
+    1179,
+    2923,
+    10677,
+    10972,
+    2499,
+    1394,
+    8376,
+    10335
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 30,
+   "seed": 90421,
+   "name": "pathmnist_30",
+   "image_hash": "4a1874b3f9fd8749209a435f4c2e0d32d3d7acde8abb651e20c4245b04c2b28d",
+   "example_ids": [
+    14889,
+    85321,
+    13724,
+    16050,
+    84396,
+    76781,
+    58413,
+    56491,
+    85900
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 33,
+   "seed": 90422,
+   "name": "bloodmnist_33",
+   "image_hash": "729df7b6897ca2cfdda1b50bbfa26a6012829db7475986a2de0915ece09163ad",
+   "example_ids": [
+    5949,
+    5589,
+    5459,
+    10191,
+    8746,
+    7380,
+    9139,
+    5679
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 33,
+   "seed": 90422,
+   "name": "pathmnist_33",
+   "image_hash": "1bf296e000191df5245cf01f99ea0fc69ce87b362ba4b2d20c00ac87ef0cdb97",
+   "example_ids": [
+    68603,
+    81193,
+    72087,
+    22793,
+    63305,
+    37909,
+    82481,
+    45413,
+    56517
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 36,
+   "seed": 90423,
+   "name": "bloodmnist_36",
+   "image_hash": "0f0291af9c6dde9d0975c1f4515e6df15c5f74be3c2b0e2770a38263b18a7807",
+   "example_ids": [
+    10280,
+    1430,
+    10710,
+    7020,
+    8006,
+    4393,
+    9068,
+    3881
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 36,
+   "seed": 90423,
+   "name": "pathmnist_36",
+   "image_hash": "ad53bb063110d212d16271eba7c227b1f7486815217aaf1577debcb7917f9233",
+   "example_ids": [
+    21516,
+    42995,
+    84455,
+    49524,
+    28971,
+    56524,
+    87582,
+    59191,
+    75601
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 39,
+   "seed": 90424,
+   "name": "bloodmnist_39",
+   "image_hash": "dd9e0247b96da24cc07a51955e47deddec4b5c7e02ba3d2d41b0f36905cfd00a",
+   "example_ids": [
+    4166,
+    11406,
+    9590,
+    5154,
+    1791,
+    1902,
+    2105,
+    5023
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 39,
+   "seed": 90424,
+   "name": "pathmnist_39",
+   "image_hash": "92bd386196054d024f1a8c7abe8d555f42c3b60ef243242606f53a3e8c019da6",
+   "example_ids": [
+    62075,
+    89862,
+    73031,
+    86090,
+    7325,
+    48502,
+    38431,
+    35662,
+    10246
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 42,
+   "seed": 90425,
+   "name": "bloodmnist_42",
+   "image_hash": "8232b047fc52ce2b15e9de576cf7f0dfd472e7ba4dd748af3329cf954154c863",
+   "example_ids": [
+    8719,
+    1551,
+    6066,
+    368,
+    8327,
+    6411,
+    809,
+    902
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 42,
+   "seed": 90425,
+   "name": "pathmnist_42",
+   "image_hash": "2790c99f78feb4dc27c5ef08b580e009ac9c65ce866249a35bd2c238ea62a69a",
+   "example_ids": [
+    35976,
+    47085,
+    58213,
+    66697,
+    32852,
+    16973,
+    78944,
+    71759,
+    18720
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 45,
+   "seed": 90426,
+   "name": "bloodmnist_45",
+   "image_hash": "87c178ab159e15e4e45e22d9523c5040d81dd8c3916c95077c19f907883724ca",
+   "example_ids": [
+    4303,
+    5810,
+    3262,
+    63,
+    10605,
+    4809,
+    7233,
+    5350
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 45,
+   "seed": 90426,
+   "name": "pathmnist_45",
+   "image_hash": "fd49edb2e36b22047c0601e4ce31fc012a4fa67a39ae2da8c566a88fef9f7ec7",
+   "example_ids": [
+    45382,
+    54307,
+    72917,
+    82691,
+    45038,
+    17028,
+    69115,
+    27933,
+    69474
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 48,
+   "seed": 90427,
+   "name": "bloodmnist_48",
+   "image_hash": "1bb63c80bcd6a8e61b6aba6ed843016b53336a2912c031cb2e394dc97f14a964",
+   "example_ids": [
+    3497,
+    6997,
+    5580,
+    4069,
+    4082,
+    2584,
+    7932,
+    2764
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 48,
+   "seed": 90427,
+   "name": "pathmnist_48",
+   "image_hash": "f64885c1334dc8984f86d5beb9c297fec16d4315511eb339ef1a0a7fee73597a",
+   "example_ids": [
+    18417,
+    89414,
+    20442,
+    64093,
+    13554,
+    46803,
+    20817,
+    25652,
+    47840
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 51,
+   "seed": 90428,
+   "name": "bloodmnist_51",
+   "image_hash": "973b4817d5543348197eefeea00c07f3fe3a9d1bbeca2f067c52a8e6b65506bb",
+   "example_ids": [
+    5820,
+    1982,
+    2258,
+    5330,
+    5744,
+    5954,
+    10599,
+    5916
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 51,
+   "seed": 90428,
+   "name": "pathmnist_51",
+   "image_hash": "8105506a9617407005a6921d65d53a734f589b99f724b5bfc9b4aacfec82b79f",
+   "example_ids": [
+    34901,
+    30549,
+    75401,
+    83772,
+    44914,
+    1386,
+    120,
+    38520,
+    33202
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 54,
+   "seed": 90429,
+   "name": "bloodmnist_54",
+   "image_hash": "090cb8e7afa9e97b7f25ae424ded7966b0b1ccec055177d0e79f6f0f5699dd4b",
+   "example_ids": [
+    1598,
+    5286,
+    2889,
+    844,
+    3153,
+    10893,
+    2068,
+    3376
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 54,
+   "seed": 90429,
+   "name": "pathmnist_54",
+   "image_hash": "f94ec51aad98b1bcb77774c5861be2659bc9ed58c89a3491fc9434e3cf353195",
+   "example_ids": [
+    21471,
+    58322,
+    51993,
+    44238,
+    86608,
+    670,
+    59049,
+    43365,
+    32415
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 57,
+   "seed": 90430,
+   "name": "bloodmnist_57",
+   "image_hash": "9cbaae61864bfe1098567bddde3b85ac28d5c119007369af36c6194395753f9c",
+   "example_ids": [
+    7000,
+    7370,
+    10074,
+    11382,
+    4565,
+    10213,
+    5218,
+    6716
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 57,
+   "seed": 90430,
+   "name": "pathmnist_57",
+   "image_hash": "74993dc0485ca0fae578338bf6cd2005a511029e29ba4d397b94fa97482678c0",
+   "example_ids": [
+    33317,
+    66817,
+    45182,
+    68992,
+    19049,
+    23625,
+    53260,
+    6156,
+    53559
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 60,
+   "seed": 90431,
+   "name": "bloodmnist_60",
+   "image_hash": "97e3d5ea8b73b4e6b889a08d4261c64805eeae62a254d8e1f431571bf143e2a4",
+   "example_ids": [
+    8804,
+    8976,
+    4266,
+    6240,
+    4485,
+    3180,
+    5435,
+    5729
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 60,
+   "seed": 90431,
+   "name": "pathmnist_60",
+   "image_hash": "629670557055f5a22b3c88e800692cc3c198118c5a3e7c3efe52336ab970678f",
+   "example_ids": [
+    10029,
+    81139,
+    51273,
+    75932,
+    50282,
+    16159,
+    26945,
+    44359,
+    77058
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 63,
+   "seed": 90432,
+   "name": "bloodmnist_63",
+   "image_hash": "bc59c6fba4319815cc47d03d251abc8be3a02913464051d4602ef203062c06fe",
+   "example_ids": [
+    7170,
+    1792,
+    8238,
+    4572,
+    812,
+    8241,
+    7906,
+    1869
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 63,
+   "seed": 90432,
+   "name": "pathmnist_63",
+   "image_hash": "d3cb3c7be47fa6c1fa4d6fac595c63452b1c8d4891a128018f5e4a3bbaba4c95",
+   "example_ids": [
+    42443,
+    49074,
+    85447,
+    32753,
+    71887,
+    66349,
+    67482,
+    51819,
+    86433
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 66,
+   "seed": 90433,
+   "name": "bloodmnist_66",
+   "image_hash": "b51a5b669ef752e551980387fb10a50cb48d0ae4f19225f0d539b8e4abb7ef81",
+   "example_ids": [
+    11887,
+    3887,
+    2363,
+    6291,
+    3533,
+    3405,
+    9474,
+    7295
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 66,
+   "seed": 90433,
+   "name": "pathmnist_66",
+   "image_hash": "31eb4599feeb0b81421ffcfbf45b48a7a307fdd9e98f39af945fbf19a1161af1",
+   "example_ids": [
+    2506,
+    13760,
+    31360,
+    69049,
+    38012,
+    19592,
+    50645,
+    62578,
+    12095
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 69,
+   "seed": 90434,
+   "name": "bloodmnist_69",
+   "image_hash": "ab17baf9985fa0c87fec9225042d7fcbda0c1d19a58b820b7088a868a483f748",
+   "example_ids": [
+    8515,
+    8619,
+    9381,
+    4036,
+    11783,
+    10730,
+    2306,
+    8579
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 69,
+   "seed": 90434,
+   "name": "pathmnist_69",
+   "image_hash": "885423ae1898d7700a99e4b4dcc0279b7f148848cc6ec25860404a7ed1f3a810",
+   "example_ids": [
+    70591,
+    11352,
+    33116,
+    201,
+    14968,
+    80911,
+    89810,
+    34846,
+    65465
+   ]
+  },
+  {
+   "dataset": "bloodmnist",
+   "draw": 72,
+   "seed": 90435,
+   "name": "bloodmnist_72",
+   "image_hash": "ec895da9fc08428b7f8c89181fca7f603671f5c9e6cbb2822ef75145517eda09",
+   "example_ids": [
+    830,
+    6920,
+    3817,
+    7213,
+    6957,
+    4119,
+    8753,
+    4319
+   ]
+  },
+  {
+   "dataset": "pathmnist",
+   "draw": 72,
+   "seed": 90435,
+   "name": "pathmnist_72",
+   "image_hash": "d8dc0b62c834e6b4843b01d11bd458522f7ccd716d23874a73f612365274b739",
+   "example_ids": [
+    9990,
+    27686,
+    58889,
+    55575,
+    25450,
+    46871,
+    28759,
+    31009,
+    79781
+   ]
+  }
+ ],
+ "prompts": {
+  "pathmnist": "图中每行3张训练样图，按从左到右、从上到下依次为脂肪、背景、碎屑、淋巴细胞、黏液、平滑肌、正常黏膜、肿瘤基质、肿瘤上皮。为这组少样本分类任务设计一份通用特征提取方案。观察各类的染色、纹理和空间结构差异，从以下六个工具选互补且最能区分类别的三个，组合应用到全部图片。color 全图颜色，texture 全图纹理，layout 全图空间分布，crop_color 局部颜色，crop_texture 局部纹理，crop_layout 局部空间分布。局部窗口为深紫色信号最强的区域。只返回三个不重复的英文工具名，英文逗号分隔，不解释。",
+  "bloodmnist": "图中每行4张训练样图，按从左到右、从上到下依次为嗜碱粒细胞、嗜酸粒细胞、幼红细胞、未成熟粒细胞、淋巴细胞、单核细胞、中性粒细胞、血小板。为这组少样本分类任务设计一份通用特征提取方案。观察各类的染色、纹理和空间结构差异，从以下六个工具选互补且最能区分类别的三个，组合应用到全部图片。color 全图颜色，texture 全图纹理，layout 全图空间分布，crop_color 局部颜色，crop_texture 局部纹理，crop_layout 局部空间分布。局部窗口为深紫色信号最强的区域。只返回三个不重复的英文工具名，英文逗号分隔，不解释。"
+ },
+ "tools": [
+  "color",
+  "texture",
+  "layout",
+  "crop_color",
+  "crop_texture",
+  "crop_layout"
+ ],
+ "protocol": "5-shot, 15 existing paired supports, one image/class, 3 distinct tools per task. Apply to every train/test image. Direct = tools only. Hybrid = 60% DINOv2-S, 40% tools. KRR 0.3. Compare all 20 triplets uniformly. Official test reused; exploratory."
+}
